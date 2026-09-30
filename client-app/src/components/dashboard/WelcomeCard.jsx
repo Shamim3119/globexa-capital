@@ -45,7 +45,11 @@ export default function WelcomeCard({ user }) {
                                 {" "}
 
                                 <strong>
+                                    {user?.rank || ""}
+                                    {" "}
                                     {user?.designation || "Member"}
+                                    
+                                   
                                 </strong>
 
                             </span>

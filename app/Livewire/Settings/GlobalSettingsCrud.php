@@ -11,7 +11,7 @@ class GlobalSettingsCrud extends Component
     public $activeTab = 'global-settings';
     public $ref_comm, $ivr_com, $gen_comm_level, $dep_comm_level, $inv_charge_level; 
     public $min_deposit, $min_activation, $min_withdrawal, $max_deposit, $max_activation, $max_withdrawal; 
-    public $min_p2p, $max_p2p, $min_transfer, $max_transfer;
+    public $min_p2p, $max_p2p, $min_transfer, $max_transfer, $ussd_withdraw_charge,$bdt_withdraw_charge;
     public $min_withdrawal_bdt, $max_withdrawal_bdt;
     public $min_withdrawal_bank_bdt, $max_withdrawal_bank_bdt;
  
@@ -22,6 +22,9 @@ class GlobalSettingsCrud extends Component
         $this->global_settings = GlobalSettings::where('id', 1)->first();
 
         $this->gen_comm_level = $this->global_settings->gen_comm_level;
+        $this->ussd_withdraw_charge = $this->global_settings->ussd_withdraw_charge;
+         $this->bdt_withdraw_charge = $this->global_settings->bdt_withdraw_charge;
+
 
         $this->min_deposit = $this->global_settings->min_deposit;
         $this->min_activation = $this->global_settings->min_activation;
@@ -81,6 +84,12 @@ class GlobalSettingsCrud extends Component
             'max_withdrawal_bdt' => 'required|numeric',
             'min_withdrawal_bank_bdt' => 'required|numeric',
             'max_withdrawal_bank_bdt' => 'required|numeric',
+            'ussd_withdraw_charge' => 'required|numeric',
+            'bdt_withdraw_charge' => 'required|numeric',
+
+            
+
+                   
         ]);
 
 
@@ -104,9 +113,11 @@ class GlobalSettingsCrud extends Component
 
             'min_withdrawal_bank_bdt' => $this->min_withdrawal_bank_bdt,
             'max_withdrawal_bank_bdt' => $this->max_withdrawal_bank_bdt,
-
-
+            'ussd_withdraw_charge' => $this->ussd_withdraw_charge,
+            'bdt_withdraw_charge' => $this->bdt_withdraw_charge,
             
+
+ 
             'ivr_com' => $this->ivr_com,
 
             'min_p2p' => $this->min_p2p,

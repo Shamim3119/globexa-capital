@@ -29,7 +29,9 @@ class GlobalSettings extends Model
                             'max_withdrawal_bdt',
                             'min_withdrawal_bank_bdt',
                             'max_withdrawal_bank_bdt',
-                            'withdraw_rate_banking'
+                            'withdraw_rate_banking',
+                            'ussd_withdraw_charge',
+                            'bdt_withdraw_charge',
                         ];
  
      

@@ -106,7 +106,6 @@ class WithdrawController extends Controller
         $settings = GlobalSettings::first();
 
         if (!$settings) {
-
             return response()->json([
                 'status' => false,
                 'message' => 'Global settings not found.'
@@ -121,40 +120,79 @@ class WithdrawController extends Controller
             ->find($request->account_id);
 
         if (!$account) {
-
             return response()->json([
                 'status' => false,
                 'message' => 'Withdrawal account not found.'
             ], 404);
         }
 
-        $currency = strtoupper($account->operator->currency->name ?? '');
+        if (!$account->operator) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Payment operator not found.'
+            ], 422);
+        }
 
         // =====================================================
-        // Withdrawal Limit
+        // Operator Type / Currency
+        // =====================================================
+
+        $operatorTypeId = (int) ($account->operator->type_id ?? 0);
+
+        $currency = strtoupper(
+            $account->operator->currency->name ?? ''
+        );
+
+        // =====================================================
+        // Withdrawal Limit + Charge
         // =====================================================
 
         if ($currency === 'USD') {
 
-            $minWithdrawal = $settings->min_withdrawal;
-            $maxWithdrawal = $settings->max_withdrawal;
+            // USD
+            $minWithdrawal = (float) $settings->min_withdrawal;
+            $maxWithdrawal = (float) $settings->max_withdrawal;
+
+            // Fixed charge per transaction
+            $charge = (float) ($settings->ussd_withdraw_charge ?? 0);
 
         } elseif ($currency === 'BDT') {
 
+            // -------------------------------------------------
+            // Mobile Banking
             // type_id = 3
+            // -------------------------------------------------
+
             if ($operatorTypeId === 3) {
-                $minWithdrawal = $settings->min_withdrawal_bdt;
-                $maxWithdrawal = $settings->max_withdrawal_bdt;
+
+                $minWithdrawal =
+                    (float) $settings->min_withdrawal_bdt;
+
+                $maxWithdrawal =
+                    (float) $settings->max_withdrawal_bdt;
+
+                $charge =
+                    (float) ($settings->bdt_withdraw_charge ?? 0);
             }
+
+            // -------------------------------------------------
             // General Banking
             // type_id = 7
-            elseif ($operatorTypeId === 7) {
-                $minWithdrawal = $settings->min_withdrawal_bank_bdt;
-                $maxWithdrawal = $settings->max_withdrawal_bank_bdt;
-            }
-            // Unknown BDT operator type
-            else {
+            // -------------------------------------------------
 
+            elseif ($operatorTypeId === 7) {
+
+                $minWithdrawal =
+                    (float) $settings->min_withdrawal_bank_bdt;
+
+                $maxWithdrawal =
+                    (float) $settings->max_withdrawal_bank_bdt;
+
+                $charge =
+                    (float) ($settings->bdt_withdraw_charge ?? 0);
+            }
+
+            else {
                 return response()->json([
                     'status' => false,
                     'message' => 'Unsupported BDT payment operator type.'
@@ -170,28 +208,30 @@ class WithdrawController extends Controller
         }
 
         // =====================================================
-        // Minimum Withdrawal Restriction
+        // Minimum Withdrawal
         // =====================================================
 
-        if ($request->amount < $minWithdrawal) {
-
+        if ((float) $request->amount < $minWithdrawal) {
             return response()->json([
                 'status' => false,
-                'message' => 'Minimum ' . $currency .
-                    ' withdrawal amount is ' . $minWithdrawal . '.'
+                'message' =>
+                    'Minimum ' . $currency .
+                    ' withdrawal amount is ' .
+                    $minWithdrawal . '.'
             ], 422);
         }
 
         // =====================================================
-        // Maximum Withdrawal Restriction
+        // Maximum Withdrawal
         // =====================================================
 
-        if ($request->amount > $maxWithdrawal) {
-
+        if ((float) $request->amount > $maxWithdrawal) {
             return response()->json([
                 'status' => false,
-                'message' => 'Maximum ' . $currency .
-                    ' withdrawal amount is ' . $maxWithdrawal . '.'
+                'message' =>
+                    'Maximum ' . $currency .
+                    ' withdrawal amount is ' .
+                    $maxWithdrawal . '.'
             ], 422);
         }
 
@@ -203,13 +243,18 @@ class WithdrawController extends Controller
 
         try {
 
-            // Lock client row
-            $client = Client::where('id', $request->withdraw_by)
+            // =================================================
+            // Lock Client
+            // =================================================
+
+            $client = Client::where(
+                'id',
+                $request->withdraw_by
+            )
                 ->lockForUpdate()
                 ->first();
 
             if (!$client) {
-
                 DB::rollBack();
 
                 return response()->json([
@@ -218,12 +263,14 @@ class WithdrawController extends Controller
                 ], 404);
             }
 
-            // =====================================================
+            // =================================================
             // OTP Verification
-            // =====================================================
+            // =================================================
 
-            if ((string) $client->otp !== (string) $request->otp) {
-
+            if (
+                (string) $client->otp !==
+                (string) $request->otp
+            ) {
                 DB::rollBack();
 
                 return response()->json([
@@ -232,77 +279,113 @@ class WithdrawController extends Controller
                 ], 422);
             }
 
-            // =====================================================
+            // =================================================
+            // Total Deduction
+            // amount + fixed transaction charge
+            // =================================================
+
+            $withdrawAmount = (float) $request->amount;
+
+            $totalDeduction =
+                $withdrawAmount + $charge;
+
+            // =================================================
             // Check Income Balance
-            // =====================================================
+            // =================================================
 
-            if ($client->income_balance < $request->amount) {
-
+            if (
+                (float) $client->income_balance <
+                $totalDeduction
+            ) {
                 DB::rollBack();
 
                 return response()->json([
                     'status' => false,
-                    'message' => 'Insufficient income balance.'
+                    'message' =>
+                        'Insufficient income balance. ' .
+                        'Withdrawal amount: $' .
+                        number_format($withdrawAmount, 2) .
+                        ', Charge: $' .
+                        number_format($charge, 2) .
+                        ', Total required: $' .
+                        number_format($totalDeduction, 2) .
+                        '.'
                 ], 422);
             }
 
-            // =====================================================
+            // =================================================
             // Conversion
-            // =====================================================
-
-
-
-            $operatorTypeId = (int) (
-                $account->operator->type_id ?? 0
-            );
-
+            // =================================================
 
             if ($currency === 'USD') {
 
-                $conversionAmount = $request->amount;
                 $conversionRate = 1;
+
+                $conversionAmount =
+                    $withdrawAmount;
+
+            } elseif ($operatorTypeId === 7) {
+
+                // General Banking BDT rate
+                $conversionRate =
+                    (float) (
+                        $settings->withdraw_rate_banking ?? 1
+                    );
+
+                $conversionAmount =
+                    $withdrawAmount * $conversionRate;
 
             } else {
 
-                $conversionRate = $settings->withdraw_rate ?? 1;
+                // Mobile Banking BDT rate
+                $conversionRate =
+                    (float) (
+                        $settings->withdraw_rate ?? 1
+                    );
 
                 $conversionAmount =
-                    $request->amount * $conversionRate;
+                    $withdrawAmount * $conversionRate;
             }
 
-            // =====================================================
+            // =================================================
             // Create Withdrawal
-            // =====================================================
+            // =================================================
 
             $withdraw = Withdraw::create([
                 'withdraw_by' => $request->withdraw_by,
                 'account_id'  => $request->account_id,
-                'amount'      => $request->amount,
+
+                // Original withdrawal amount
+                'amount'      => $withdrawAmount,
+
+                // Fixed transaction charge
+                'charge'      => $charge,
+
                 'rate'        => $conversionRate,
                 'send_amount' => $conversionAmount,
                 'status_id'   => 1,
             ]);
 
-            // =====================================================
-            // Deduct Income Balance
-            // =====================================================
+            // =================================================
+            // Deduct Amount + Charge
+            // =================================================
 
             $client->decrement(
                 'income_balance',
-                $request->amount
+                $totalDeduction
             );
 
-            // =====================================================
+            // =================================================
             // Clear OTP
-            // =====================================================
+            // =================================================
 
             $client->update([
                 'otp' => null
             ]);
 
-            // =====================================================
+            // =================================================
             // Admin Notification
-            // =====================================================
+            // =================================================
 
             $business = Business::first();
 
@@ -310,23 +393,34 @@ class WithdrawController extends Controller
                 $business &&
                 !empty($business->notification_email)
             ) {
-
-                Mail::to($business->notification_email)
-                    ->send(
-                        new AdminWithdrawNotification(
-                            $withdraw,
-                            $client,
-                            $account
-                        )
-                    );
+                Mail::to(
+                    $business->notification_email
+                )->send(
+                    new AdminWithdrawNotification(
+                        $withdraw,
+                        $client,
+                        $account
+                    )
+                );
             }
 
             DB::commit();
 
+            // =================================================
+            // Success
+            // =================================================
+
             return response()->json([
                 'status' => true,
                 'message' => 'Withdraw created successfully.',
-                'data' => $withdraw
+                'data' => $withdraw,
+                'summary' => [
+                    'amount' => $withdrawAmount,
+                    'charge' => $charge,
+                    'total_deduction' => $totalDeduction,
+                    'rate' => $conversionRate,
+                    'send_amount' => $conversionAmount,
+                ]
             ], 201);
 
         } catch (\Exception $e) {

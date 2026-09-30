@@ -18,6 +18,8 @@ export const WithdrawProvider = ({ children }) => {
 
     const [selectedCurrency, setSelectedCurrency] = useState("");
     const [selectedRate, setSelectedRate] = useState(0);
+    const [selectedCharge, setSelectedCharge] = useState(0);
+
 
     const [otpSent, setOtpSent] = useState(false);
 
@@ -114,44 +116,48 @@ export const WithdrawProvider = ({ children }) => {
             accountId: value,
         }));
 
-
         const account = accounts.find(
             (item) => item.id === Number(value)
         );
 
-
         if (!account) {
 
             setSelectedCurrency("");
-
             setSelectedRate(0);
+            setSelectedCharge(0);
 
             return;
         }
 
-
         const currency =
             account.operator?.currency?.name?.toUpperCase() || "";
-
 
         const operatorTypeId =
             Number(account.operator?.type_id ?? 0);
 
-
         setSelectedCurrency(currency);
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | Select Withdrawal Rate
-        |--------------------------------------------------------------------------
-        */
+        // =====================================================
+        // USD
+        // =====================================================
 
         if (currency === "USD") {
 
             setSelectedRate(1);
 
-        } else if (operatorTypeId === 7) {
+            setSelectedCharge(
+                Number(
+                    user?.ussd_withdraw_charge ?? 0
+                )
+            );
+
+        }
+
+        // =====================================================
+        // General Banking - type_id = 7
+        // =====================================================
+
+        else if (operatorTypeId === 7) {
 
             setSelectedRate(
                 Number(
@@ -159,7 +165,19 @@ export const WithdrawProvider = ({ children }) => {
                 )
             );
 
-        } else {
+            setSelectedCharge(
+                Number(
+                    user?.bdt_withdraw_charge ?? 0
+                )
+            );
+
+        }
+
+        // =====================================================
+        // Mobile Banking - type_id = 3
+        // =====================================================
+
+        else {
 
             setSelectedRate(
                 Number(
@@ -167,8 +185,13 @@ export const WithdrawProvider = ({ children }) => {
                 )
             );
 
-        }
+            setSelectedCharge(
+                Number(
+                    user?.bdt_withdraw_charge ?? 0
+                )
+            );
 
+        }
     };
 
     /*
@@ -216,6 +239,14 @@ export const WithdrawProvider = ({ children }) => {
             user?.income_balance ?? 0
         );
 
+        const charge = Number(
+            selectedCharge ?? 0
+        );
+
+        const totalRequired =
+            withdrawAmount + charge;
+
+
         if (
             Number.isNaN(withdrawAmount) ||
             withdrawAmount <= 0
@@ -228,9 +259,15 @@ export const WithdrawProvider = ({ children }) => {
             return false;
         }
 
-        if (withdrawAmount > incomeBalance) {
+
+        if (totalRequired > incomeBalance) {
+
             showToast(
-                "Withdrawal amount cannot exceed your Income Balance.",
+                `Insufficient Income Balance. Amount: $${withdrawAmount.toFixed(
+                    2
+                )}, Charge: $${charge.toFixed(
+                    2
+                )}, Total Required: $${totalRequired.toFixed(2)}.`,
                 "error"
             );
 
@@ -327,42 +364,6 @@ export const WithdrawProvider = ({ children }) => {
 
     /*
     |--------------------------------------------------------------------------
-    | Edit Withdraw
-    |--------------------------------------------------------------------------
-    */
-
-    const editWithdraw = (item) => {
-        setForm({
-            id: item.id,
-            accountId: String(item.account_id),
-            amount: String(item.amount),
-            otp: "",
-        });
-
-        setOtpSent(false);
-
-        const account = accounts.find(
-            (acc) => acc.id === Number(item.account_id)
-        );
-
-        if (account) {
-            const currency =
-                account.operator?.currency?.name?.toUpperCase() || "";
-
-            setSelectedCurrency(currency);
-
-            if (currency === "USD") {
-                setSelectedRate(1);
-            } else {
-                setSelectedRate(
-                    Number(user?.withdraw_rate ?? 0)
-                );
-            }
-        }
-    };
-
-    /*
-    |--------------------------------------------------------------------------
     | Reset Form
     |--------------------------------------------------------------------------
     */
@@ -378,6 +379,7 @@ export const WithdrawProvider = ({ children }) => {
         setOtpSent(false);
         setSelectedCurrency("");
         setSelectedRate(0);
+        setSelectedCharge(0);
     };
 
     /*
@@ -408,6 +410,14 @@ export const WithdrawProvider = ({ children }) => {
         selectedCurrency === "USD"
             ? Number(form.amount || 0)
             : Number(form.amount || 0) * selectedRate;
+            
+    // --------------------------------------------------------------------------
+    // Total Income Balance Deduction
+    // Withdrawal Amount + Transaction Charge
+    // --------------------------------------------------------------------------
+    const totalDeduction =
+            Number(form.amount || 0) +
+            Number(selectedCharge || 0);
 
     /*
     |--------------------------------------------------------------------------
@@ -427,7 +437,9 @@ export const WithdrawProvider = ({ children }) => {
 
         selectedCurrency,
         selectedRate,
+        selectedCharge,
         withdrawAmount,
+        totalDeduction,
 
         otpSent,
 
@@ -437,9 +449,7 @@ export const WithdrawProvider = ({ children }) => {
         sendOtp,
         withdraw,
 
-        editWithdraw,
         resetForm,
-
         accountName,
 
         loadAccounts,

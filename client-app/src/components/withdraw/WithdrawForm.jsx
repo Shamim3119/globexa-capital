@@ -17,7 +17,9 @@ const WithdrawForm = () => {
         loading,
         selectedCurrency,
         selectedRate,
+        selectedCharge,
         withdrawAmount,
+        totalDeduction,
         otpSent,
         handleChange,
         handleAccountChange,
@@ -87,6 +89,13 @@ const WithdrawForm = () => {
                     ${Number(user?.income_balance ?? 0).toFixed(2)}
                 </div>
 
+                {selectedCharge > 0 && (
+                    <div className="alert alert-warning py-2">
+                        <strong>Transaction Charge:</strong>{" "}
+                        ${Number(selectedCharge).toFixed(2)}
+                    </div>
+                )}
+
                 {/* Amount */}
 
                 <div className="mb-3">
@@ -110,6 +119,30 @@ const WithdrawForm = () => {
                         disabled={loading}
                     />
                 </div>
+
+
+                {Number(form.amount || 0) > 0 && (
+                    <div className="alert alert-warning">
+                        <div>
+                            <strong>Withdrawal:</strong>{" "}
+                            ${Number(form.amount || 0).toFixed(2)}
+                        </div>
+
+                        {selectedCharge > 0 && (
+                            <div>
+                                <strong>Charge:</strong>{" "}
+                                ${Number(selectedCharge).toFixed(2)}
+                            </div>
+                        )}
+
+                        <hr className="my-2" />
+
+                        <div>
+                            <strong>Total Deduction:</strong>{" "}
+                            ${Number(totalDeduction).toFixed(2)}
+                        </div>
+                    </div>
+                )}
 
                 {/* Non USD */}
 

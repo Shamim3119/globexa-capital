@@ -16,6 +16,7 @@ class Withdraw extends Model
         'send_at',
         'send_amount',
         'rate',
+        'charge',
     ];
 
 

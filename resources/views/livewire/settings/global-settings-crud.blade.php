@@ -124,6 +124,17 @@
                             <input type="text" class="form-control" wire:model="max_transfer">
                             @error('max_transfer') <span class="text-danger">{{ $message }}</span> @enderror
                         </div>
+                        <div class="mb-3">
+                            <label>USSD Withdraw Charge</label>
+                            <input type="text" class="form-control" wire:model="ussd_withdraw_charge">
+                            @error('ussd_withdraw_charge') <span class="text-danger">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="mb-3">
+                            <label>BDT Withdraw Charge</label>
+                            <input type="text" class="form-control" wire:model="bdt_withdraw_charge">
+                            @error('bdt_withdraw_charge') <span class="text-danger">{{ $message }}</span> @enderror
+                        </div>
+                        
                     </div>
                     <div class="card-footer">
                         <div class="m-3 d-flex justify-content-center">
