@@ -455,6 +455,12 @@ class LoginController extends Controller
         $withdraw_rate_banking =
             $global_settings->withdraw_rate_banking;
 
+        $ussd_withdraw_charge =
+            $global_settings->ussd_withdraw_charge;
+
+        $bdt_withdraw_charge =
+            $global_settings->bdt_withdraw_charge;
+
             
 
 
@@ -519,6 +525,11 @@ class LoginController extends Controller
                 'withdraw_rate_banking' =>
                     $withdraw_rate_banking,
 
+                'ussd_withdraw_charge' =>
+                    $ussd_withdraw_charge,
+
+                'bdt_withdraw_charge' =>
+                    $bdt_withdraw_charge,
 
                 'left_balance' =>
                     $leftBalance['balance'],
