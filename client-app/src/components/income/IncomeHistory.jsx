@@ -17,11 +17,16 @@ export default function IncomeHistory() {
     } = useIncome();
 
 
-    const displayType = reportType
-        ? reportType.replace(" Income", "")
-        : incomeType
-            ? incomeType.replace(" Income", "")
-            : "-";
+        const getDisplayType = (item) => {
+            const type =
+                item.income_type ||
+                item.type ||
+                reportType ||
+                incomeType ||
+                "-";
+
+            return type.replace(/ Income$/, "");
+        };
 
 
     return (
@@ -137,7 +142,7 @@ export default function IncomeHistory() {
 
                                             <span className="badge bg-blue-lt">
 
-                                                {displayType}
+                                                   {getDisplayType(item)}
 
                                             </span>
 

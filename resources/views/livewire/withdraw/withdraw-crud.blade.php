@@ -223,7 +223,7 @@
                                 <tr>
 
                                     <th style="width:2%">
-                                        SL
+                                        ID
                                     </th>
 
                                     <th>
@@ -281,9 +281,9 @@
 
                                     <tr wire:key="withdraw-{{ $withdraw->id }}">
 
-                                        {{-- SL --}}
+                                        {{-- ID --}}
                                         <td>
-                                            {{ $withdraws->firstItem() + $loop->index }}
+                                            {{ $withdraw->id ?? '' }}
                                         </td>
 
 
@@ -590,8 +590,6 @@
 
                 <div class="modal-body">
 
-
-
                     @if($selectedwithdraw)
 
                     <div class="table-responsive mb-3">
@@ -612,11 +610,57 @@
                                     {{ $selectedwithdraw->created_at->format('d M y, h:i A') }}
                                 </td>
                             </tr>
-
+                            {{-- Account Number --}}
                             <tr>
-                                <th>Amount</th>
-                                <td style="text-align:right">
-                                    {{ number_format($selectedwithdraw->amount,2) }}
+                                <th width="35%">Account Number</th>
+                                <td class="fw-bold">
+                                    {{ $selectedwithdraw->account?->account_no ?? '-' }}
+                                </td>
+                            </tr>
+
+                            {{-- Account Name --}}
+                            <tr>
+                                <th>Account Name</th>
+                                <td class="fw-bold">
+                                    {{ $selectedwithdraw->account?->account_name ?? '-' }}
+                                </td>
+                            </tr>
+
+                            {{-- Bank Operator Name --}}
+                            <tr>
+                                <th>Bank Operator</th>
+                                <td class="fw-bold text-primary">
+                                    {{ $selectedwithdraw->account?->operator?->name ?? '-' }}
+                                </td>
+                            </tr>
+
+                            {{-- Conversion Rate --}}
+                            <tr>
+                                <th>Conversion Rate</th>
+                                <td class="fw-bold">
+                                    {{ number_format((float) ($selectedwithdraw->rate ?? 0), 2) }}
+                                </td>
+                            </tr>
+
+                            {{-- Withdraw Amount in USD --}}
+                            <tr>
+                                <th>Amount ($)</th>
+
+                                <td style="text-align:left">
+                                    $ {{ number_format($selectedwithdraw->amount ?? 0, 2) }}
+                                </td>
+                            </tr>
+
+                            {{-- Payout Amount in BDT --}}
+                            <tr>
+                                <th>Payout Amount (BDT)</th>
+
+                                <td style="text-align:left" class="fw-bold text-success">
+                                    ৳ {{ number_format(
+                                        ($selectedwithdraw->amount ?? 0) *
+                                        ($selectedwithdraw->rate ?? 0),
+                                        2
+                                    ) }}
                                 </td>
                             </tr>
 

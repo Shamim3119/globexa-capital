@@ -12,6 +12,24 @@ export default function InvestmentForm({ onSuccess }) {
 
     const { showToast } = useToast();
 
+    // Investment access permission from login
+    const getInvestmentAccess = () => {
+        try {
+            const user = JSON.parse(
+                localStorage.getItem("user") || "{}"
+            );
+
+            return user.can_investment === true ||
+                user.can_investment === 1 ||
+                user.can_investment === "1";
+
+        } catch {
+            return false;
+        }
+    };
+
+    const canInvest = getInvestmentAccess();
+
     const {
         plans,
         investmentId,
@@ -34,6 +52,14 @@ export default function InvestmentForm({ onSuccess }) {
     const handleSubmit = async (e) => {
 
         e.preventDefault();
+
+        if (!canInvest) {
+            showToast(
+                "Investment permission is disabled for your account.",
+                "danger"
+            );
+            return;
+        }
 
         const result = await saveInvestment();
 
@@ -105,13 +131,13 @@ export default function InvestmentForm({ onSuccess }) {
                                     className="me-1"
                                 />
 
-                                Deposit Balance
+                                Deposit Balance: 
 
                             </span>
 
                             <strong>
 
-                                $ {Number(depositBalance || 0).toFixed(2)}
+                                 $ {Number(depositBalance || 0).toFixed(2)}
 
                             </strong>
 
@@ -289,24 +315,26 @@ export default function InvestmentForm({ onSuccess }) {
                     <button
                         type="submit"
                         className="btn btn-primary w-100"
-                        disabled={
-                            loading ||
-                            plansLoading ||
-                            !investmentId
+                        disabled={loading || !canInvest}
+                        title={
+                            !canInvest
+                                ? "Investment permission is disabled for your account."
+                                : ""
                         }
                     >
-
                         <IconCheck
                             size={20}
                             className="me-2"
                         />
 
                         {loading
-                            ? "Processing..."
-                            : "Create Investment"
+                            ? "Submitting..."
+                            : !canInvest
+                                ? "Investment Disabled"
+                                : "Submit Investment"
                         }
-
                     </button>
+
 
                 </div>
 

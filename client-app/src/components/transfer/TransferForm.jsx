@@ -14,6 +14,24 @@ export default function TransferForm({ onSuccess }) {
 
     const { showToast } = useToast();
 
+    // Transfer access permission from login
+    const getTransferAccess = () => {
+        try {
+            const user = JSON.parse(
+                localStorage.getItem("user") || "{}"
+            );
+
+            return user.can_transfer === true ||
+                user.can_transfer === 1 ||
+                user.can_transfer === "1";
+
+        } catch {
+            return false;
+        }
+    };
+
+    const canTransfer = getTransferAccess();
+
     const {
         amount,
         setAmount,
@@ -236,7 +254,12 @@ export default function TransferForm({ onSuccess }) {
                             type="button"
                             className="btn btn-primary w-100"
                             onClick={handleNext}
-                            disabled={loading}
+                            disabled={loading || !canTransfer}
+                            title={
+                                !canTransfer
+                                    ? "Transfer permission is disabled for your account."
+                                    : ""
+                            }
                         >
 
                             <IconArrowRight

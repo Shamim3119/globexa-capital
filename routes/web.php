@@ -15,6 +15,9 @@ use App\Livewire\Settings\ProfileCrud;
 use App\Livewire\Settings\ChangePasswordCrud;
 
 use App\Livewire\Clients\ClientsCrud;
+use App\Livewire\Clients\RankClientHero;
+
+
 
 use App\Livewire\Settings\GlobalSettingsCrud;
 use App\Livewire\Settings\GenerationCommissionCrud;
@@ -24,7 +27,7 @@ use App\Livewire\Refund\RefundCrud;
 
 use App\Livewire\P2P\P2PCrud;
 use App\Livewire\Transfer\TransferCrud;
-
+use App\Livewire\Investment\InvestmentCrud;
  
  
 use App\Livewire\Income\IncomeDailyCrud;
@@ -39,6 +42,9 @@ use App\Livewire\Settings\SalarySlotCrud;
 
 use App\Livewire\Deposit\DepositCrud;
 use App\Livewire\Withdraw\WithdrawCrud;
+
+
+
 
  
 
@@ -87,7 +93,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/p2p', P2PCrud::class)->name('p2p.index');
     Route::get('/transfer', TransferCrud::class)->name('transfer.index');
 
- 
+    Route::get('/investment', InvestmentCrud::class)->name('investment.index');
 
 
     Route::get('/reference', IncomeReferenceCrud::class)->name('reference.index');
@@ -99,7 +105,8 @@ Route::middleware(['auth'])->group(function () {
  
    // Route::get('/parameter', ParameterCrud::class)->name('parameter.index');
 
-
+    Route::get('/rank-client-hero', RankClientHero::class)
+        ->name('rank-client-hero.index');
 
     Route::post('/logout', function () {
         auth()->logout();

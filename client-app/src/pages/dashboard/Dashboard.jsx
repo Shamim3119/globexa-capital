@@ -4,6 +4,8 @@ import {
     IconCoin,
     IconArrowDownCircle,
     IconRefresh,
+    IconShoppingCart,
+    IconExternalLink,
 } from "@tabler/icons-react";
 
 import { useAuth } from "../../context/AuthContext";
@@ -36,11 +38,63 @@ export default function Dashboard() {
 
     return (
         <>
-            {/* Header */}
-            <div className="d-flex justify-content-end mb-3">
+ 
+            {/* Header - Quick Links Left / Refresh Right */}
+            <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
+
+                {/* Left - E-Commerce and Forex Live MT5 */}
+                <div className="d-flex align-items-center gap-2">
+
+                    {/* E-Commerce */}
+                    <a
+                        href="https://shop.globexacapital.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn d-inline-flex align-items-center justify-content-center gap-1"
+                        style={{
+                            backgroundColor: "#EEF5FC",
+                            border: "1px solid #003366",
+                            color: "#003366",
+                            borderRadius: "8px",
+                            padding: "7px 9px",
+                            fontSize: "12px",
+                            fontWeight: 600,
+                        }}
+                    >
+                        <IconShoppingCart size={17} />
+
+                        <span>E-Commerce</span>
+
+                        <IconExternalLink size={12} />
+                    </a>
+
+                    {/* Forex Live MT5 */}
+                    <button
+                        type="button"
+                        className="btn d-inline-flex align-items-center justify-content-center gap-1"
+                        style={{
+                            backgroundColor: "#F0FDF4",
+                            border: "1px solid #15803D",
+                            color: "#15803D",
+                            borderRadius: "8px",
+                            padding: "7px 9px",
+                            fontSize: "12px",
+                            fontWeight: 600,
+                        }}
+                        onClick={() =>
+                            window.alert("Forex Live MT5 - Coming Soon!")
+                        }
+                    >
+                        <IconChartLine size={17} />
+                        <span>Forex Live MT5</span>
+                    </button>
+
+                </div>
+
+                {/* Right - Refresh */}
                 <button
                     type="button"
-                    className="btn btn-outline-primary"
+                    className="btn btn-outline-primary d-inline-flex align-items-center flex-shrink-0"
                     onClick={() => loadDashboard(true)}
                     disabled={refreshing}
                 >
@@ -48,10 +102,12 @@ export default function Dashboard() {
                         size={18}
                         className={refreshing ? "dashboard-refresh-spin" : ""}
                     />
-                    <span className="ms-2">
+
+                    <span className="ms-2 d-none d-sm-inline">
                         {refreshing ? "Refreshing..." : "Refresh"}
                     </span>
                 </button>
+
             </div>
 
             {/* Error */}

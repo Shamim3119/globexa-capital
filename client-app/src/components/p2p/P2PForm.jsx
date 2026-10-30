@@ -14,6 +14,24 @@ export default function P2PForm() {
 
     const { showToast } = useToast();
 
+    // P2P access permission from login
+    const getP2PAccess = () => {
+        try {
+            const user = JSON.parse(
+                localStorage.getItem("user") || "{}"
+            );
+
+            return user.can_p2p === true ||
+                user.can_p2p === 1 ||
+                user.can_p2p === "1";
+
+        } catch {
+            return false;
+        }
+    };
+
+    const canP2P = getP2PAccess();
+
     const { user } = useAuth();
 
     const {
@@ -244,7 +262,12 @@ export default function P2PForm() {
                         <button
                             type="submit"
                             className="btn btn-primary w-100"
-                            disabled={loading}
+                            disabled={loading || !canP2P}
+                            title={
+                                !canP2P
+                                    ? "P2P transfer permission is disabled for your account."
+                                    : ""
+                            }
                         >
 
                             <IconArrowsExchange

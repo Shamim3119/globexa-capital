@@ -325,6 +325,115 @@ export function InvestmentProvider({ children }) {
 
     };
 
+ 
+    /*
+    |--------------------------------------------------------------------------
+    | Upgrade Investment Package
+    |--------------------------------------------------------------------------
+    */
+
+    const upgradeInvestment = async (id, newInvestmentId) => {
+
+        if (!user?.id) {
+            return {
+                success: false,
+                message: "User not found.",
+            };
+        }
+
+        if (!id || !newInvestmentId) {
+            return {
+                success: false,
+                message: "Please select an investment package.",
+            };
+        }
+
+        const investment = investments.find(
+            (item) => Number(item.id) === Number(id)
+        );
+
+        if (!investment) {
+            return {
+                success: false,
+                message: "Investment not found.",
+            };
+        }
+
+        if (Number(investment.inactive) !== 0) {
+            return {
+                success: false,
+                message: "Inactive investments cannot be upgraded.",
+            };
+        }
+
+        if (
+            Number(newInvestmentId) <=
+            Number(investment.investment_id)
+        ) {
+            return {
+                success: false,
+                message: "Only higher investment packages are allowed.",
+            };
+        }
+
+        try {
+
+            setLoading(true);
+            setError(null);
+
+            const res = await api.post(
+                "/investment/upgrade",
+                {
+                    id: Number(id),
+                    investment_id: Number(newInvestmentId),
+                }
+            );
+
+            if (res.data?.status === false) {
+                return {
+                    success: false,
+                    message:
+                        res.data?.message ||
+                        "Investment upgrade failed.",
+                };
+            }
+
+            // Refresh investment history after upgrade
+            await loadInvestments();
+
+            return {
+                success: true,
+                message:
+                    res.data?.message ||
+                    "Investment upgraded successfully.",
+            };
+
+        } catch (error) {
+
+            console.error(
+                "Investment Upgrade Error:",
+                error.response?.data || error
+            );
+
+            const message =
+                error.response?.data?.message ||
+                "Unable to upgrade investment.";
+
+            setError(message);
+
+            return {
+                success: false,
+                message,
+            };
+
+        } finally {
+
+            setLoading(false);
+
+        }
+
+    };
+
 
     /*
     |--------------------------------------------------------------------------
@@ -398,6 +507,7 @@ export function InvestmentProvider({ children }) {
                 error,
 
                 saveInvestment,
+                upgradeInvestment,
                 loadPlans,
                 loadInvestments,
                 resetForm,

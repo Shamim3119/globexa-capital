@@ -8,19 +8,43 @@ import { useWithdraw } from "../../context/WithdrawContext";
 import { useAuth } from "../../context/AuthContext";
 
 const WithdrawForm = () => {
+
     const { user } = useAuth();
+
+    // Withdraw access permission from login
+    const getWithdrawAccess = () => {
+        try {
+            const user = JSON.parse(
+                localStorage.getItem("user") || "{}"
+            );
+
+            return user.can_withdraw === true ||
+                user.can_withdraw === 1 ||
+                user.can_withdraw === "1";
+
+        } catch {
+            return false;
+        }
+    };
+
+    const canWithdraw = getWithdrawAccess();
 
     const {
         accounts,
         accountsLoading,
         form,
         loading,
+
         selectedCurrency,
         selectedRate,
+
+
         selectedCharge,
+        totalAmount,
         withdrawAmount,
-        totalDeduction,
         otpSent,
+
+
         handleChange,
         handleAccountChange,
         sendOtp,
@@ -121,28 +145,31 @@ const WithdrawForm = () => {
                 </div>
 
 
-                {Number(form.amount || 0) > 0 && (
-                    <div className="alert alert-warning">
-                        <div>
-                            <strong>Withdrawal:</strong>{" "}
-                            ${Number(form.amount || 0).toFixed(2)}
-                        </div>
+{Number(form.amount || 0) > 0 && (
+    <div className="alert alert-warning py-3">
+        <div className="row">
 
-                        {selectedCharge > 0 && (
-                            <div>
-                                <strong>Charge:</strong>{" "}
-                                ${Number(selectedCharge).toFixed(2)}
-                            </div>
-                        )}
+            {/* Withdrawal */}
+            <div className="col-12 col-md-4 mb-2 mb-md-0">
+                <strong>Withdrawal:</strong>{" "}
+                ${Number(form.amount || 0).toFixed(2)}
+            </div>
 
-                        <hr className="my-2" />
+            {/* Charge */}
+            <div className="col-12 col-md-4 mb-2 mb-md-0">
+                <strong>Charge:</strong>{" "}
+                ${Number(selectedCharge || 0).toFixed(2)}
+            </div>
 
-                        <div>
-                            <strong>Total Deduction:</strong>{" "}
-                            ${Number(totalDeduction).toFixed(2)}
-                        </div>
-                    </div>
-                )}
+            {/* Total Amount */}
+            <div className="col-12 col-md-4">
+                <strong>Total Amount:</strong>{" "}
+                ${Number(totalAmount || 0).toFixed(2)}
+            </div>
+
+        </div>
+    </div>
+)}
 
                 {/* Non USD */}
 
@@ -173,10 +200,7 @@ const WithdrawForm = () => {
                         <strong>
                             Withdraw Amount:
                         </strong>{" "}
-                        $
-                        {Number(
-                            form.amount || 0
-                        ).toFixed(2)}
+                        ${withdrawAmount.toFixed(2)}
                     </div>
                 )}
 
@@ -188,7 +212,12 @@ const WithdrawForm = () => {
                         type="button"
                         className="btn btn-primary w-100"
                         onClick={sendOtp}
-                        disabled={loading}
+                        disabled={loading || !canWithdraw}
+                        title={
+                            !canWithdraw
+                                ? "Withdraw permission is disabled for your account."
+                                : ""
+                        }
                     >
                         {loading ? (
                             <>

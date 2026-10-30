@@ -28,11 +28,14 @@ export default function IncomeForm() {
 
 
     const handleSubmit = async (e) => {
-
         e.preventDefault();
 
-        await searchIncome();
+        if (fromDate && toDate && fromDate > toDate) {
+            alert("From Date cannot be greater than To Date.");
+            return;
+        }
 
+        await searchIncome();
     };
 
 

@@ -6,6 +6,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use App\Models\Client;
+use App\Models\SalarySlot;
 use Illuminate\Support\Facades\DB;
 
 class ClientsCrud extends Component
@@ -27,6 +28,7 @@ class ClientsCrud extends Component
     public $photo;
 
     public $selectedClient = null;
+    public $selectedSalarySlot = null;
     public $leftCount = 0;
     public $rightCount = 0;
 
@@ -70,6 +72,85 @@ class ClientsCrud extends Component
     public $verificationDocType = '';
     public $verificationDocImg = [];
     public $verificationStatus = 0;
+
+    /*
+    |--------------------------------------------------------------------------
+    | Client Access Control
+    |--------------------------------------------------------------------------
+    */
+
+    public $accessClientId = null;
+    public $accessClientName = '';
+
+    public $can_deposit = true;
+    public $can_withdraw = true;
+    public $can_investment = true;
+    public $can_p2p = true;
+    public $can_transfer = true;
+    public $can_account = true;
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Open Client Access Control
+    |--------------------------------------------------------------------------
+    */
+
+    public function showAccessControl($clientId)
+    {
+        $client = Client::findOrFail($clientId);
+
+        $this->accessClientId = $client->id;
+        $this->accessClientName = $client->name;
+
+        $this->can_deposit = (bool) $client->can_deposit;
+        $this->can_withdraw = (bool) $client->can_withdraw;
+        $this->can_investment = (bool) $client->can_investment;
+        $this->can_p2p = (bool) $client->can_p2p;
+        $this->can_transfer = (bool) $client->can_transfer;
+        $this->can_account = (bool) $client->can_account;
+
+        $this->dispatch('open-client-access-modal');
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Update Client Access Control
+    |--------------------------------------------------------------------------
+    */
+
+    public function updateAccessControl()
+    {
+        $this->validate([
+            'accessClientId' => 'required|integer|exists:clients,id',
+
+            'can_deposit' => 'required|boolean',
+            'can_withdraw' => 'required|boolean',
+            'can_investment' => 'required|boolean',
+            'can_p2p' => 'required|boolean',
+            'can_transfer' => 'required|boolean',
+            'can_account' => 'required|boolean',
+        ]);
+
+        $client = Client::findOrFail($this->accessClientId);
+
+        $client->forceFill([
+            'can_deposit' => (bool) $this->can_deposit,
+            'can_withdraw' => (bool) $this->can_withdraw,
+            'can_investment' => (bool) $this->can_investment,
+            'can_p2p' => (bool) $this->can_p2p,
+            'can_transfer' => (bool) $this->can_transfer,
+            'can_account' => (bool) $this->can_account,
+        ])->save();
+
+        $this->dispatch(
+            'show-toast',
+            message: 'Client Access Control Updated Successfully'
+        );
+
+        $this->dispatch('close-client-access-modal');
+    }
 
 
     public function showVerification($id)
@@ -253,6 +334,10 @@ class ClientsCrud extends Component
     public function showDetails($id)
     {
         $this->selectedClient = Client::with('parent')->findOrFail($id);
+
+        $this->selectedSalarySlot = $this->selectedClient->rank_id
+            ? SalarySlot::find($this->selectedClient->rank_id)
+            : null;
 
         $this->leftCount = $this->getLegCount($id, 0);
         $this->rightCount = $this->getLegCount($id, 1);

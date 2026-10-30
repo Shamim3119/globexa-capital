@@ -14,6 +14,24 @@ export default function DepositForm({ onSuccess }) {
 
     const { showToast } = useToast();
 
+    // Deposit access permission from login
+    const getDepositAccess = () => {
+        try {
+            const user = JSON.parse(
+                localStorage.getItem("user") || "{}"
+            );
+
+            return user.can_deposit === true ||
+                user.can_deposit === 1 ||
+                user.can_deposit === "1";
+
+        } catch {
+            return false;
+        }
+    };
+
+    const canDeposit = getDepositAccess();
+
     const {
         businessAccounts,
         accountId,
@@ -64,6 +82,14 @@ export default function DepositForm({ onSuccess }) {
     const handleSubmit = async (e) => {
 
         e.preventDefault();
+
+        if (!canDeposit) {
+            showToast(
+                "Deposit permission is disabled for your account.",
+                "danger"
+            );
+            return;
+        }
 
         const result = await saveDeposit();
 
@@ -428,9 +454,13 @@ export default function DepositForm({ onSuccess }) {
                     <button
                         type="submit"
                         className="btn btn-primary w-100"
-                        disabled={loading}
+                        disabled={loading || !canDeposit}
+                        title={
+                            !canDeposit
+                                ? "Deposit permission is disabled for your account."
+                                : ""
+                        }
                     >
-
                         <IconCheck
                             size={20}
                             className="me-2"
@@ -438,9 +468,10 @@ export default function DepositForm({ onSuccess }) {
 
                         {loading
                             ? "Submitting..."
-                            : "Submit Deposit"
+                            : !canDeposit
+                                ? "Deposit Disabled"
+                                : "Submit Deposit"
                         }
-
                     </button>
 
                 </div>

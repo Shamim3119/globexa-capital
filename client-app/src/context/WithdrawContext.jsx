@@ -406,18 +406,17 @@ export const WithdrawProvider = ({ children }) => {
     |--------------------------------------------------------------------------
     */
 
-    const withdrawAmount =
-        selectedCurrency === "USD"
-            ? Number(form.amount || 0)
-            : Number(form.amount || 0) * selectedRate;
-            
-    // --------------------------------------------------------------------------
-    // Total Income Balance Deduction
-    // Withdrawal Amount + Transaction Charge
-    // --------------------------------------------------------------------------
-    const totalDeduction =
-            Number(form.amount || 0) +
-            Number(selectedCharge || 0);
+// Amount after deducting transaction charge
+const totalAmount = Math.max(
+    Number(form.amount || 0) - Number(selectedCharge || 0),
+    0
+);
+
+// Final amount client will receive
+const withdrawAmount =
+    selectedCurrency === "USD"
+        ? totalAmount
+        : totalAmount * Number(selectedRate || 0);
 
     /*
     |--------------------------------------------------------------------------
@@ -438,8 +437,8 @@ export const WithdrawProvider = ({ children }) => {
         selectedCurrency,
         selectedRate,
         selectedCharge,
+        totalAmount,
         withdrawAmount,
-        totalDeduction,
 
         otpSent,
 

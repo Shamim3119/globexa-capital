@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 
 class ClientNetworkController extends Controller
 {
+
     public function getNetworkInvestmentBalances(Request $request, $id): JsonResponse
     {
         $client = Client::find($id);
@@ -19,26 +20,86 @@ class ClientNetworkController extends Controller
             ], 404);
         }
 
-        // Extract query parameters with defaults
-        $startDate = $request->input('start_date'); // e.g. 2026-01-01
-        $endDate = $request->input('end_date');       // e.g. 2026-12-31
-        $inactive = $request->input('inactive', -1); // -1 = All, 0 = Active, 1 = Inactive
-        $filterClientId = $request->input('client_id'); // Specific investment client_id
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+        $inactive = $request->input('inactive', -1);
+        $filterClientId = $request->input('client_id');
 
-        // Calculate balances using filters
-        $leftInvestmentBalance = $client->getLegInvestmentBalance(0, $startDate, $endDate, $inactive, $filterClientId);
-        $rightInvestmentBalance = $client->getLegInvestmentBalance(1, $startDate, $endDate, $inactive, $filterClientId);
+        // Default calculation root
+        $balanceClient = $client;
+
+        if (!empty($filterClientId)) {
+
+            $filterClient = Client::find($filterClientId);
+
+            if (!$filterClient) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Filter client not found'
+                ], 404);
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Verify filter client belongs to $id's network
+            |--------------------------------------------------------------------------
+            */
+
+            if (!$client->hasDescendant($filterClientId)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Selected client does not belong to this client network'
+                ], 403);
+            }
+
+            // Selected child becomes calculation root
+            $balanceClient = $filterClient;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Selected client's complete LEFT network
+        |--------------------------------------------------------------------------
+        */
+
+        $leftInvestmentBalance = $balanceClient->getLegInvestmentBalance(
+            0,
+            $startDate,
+            $endDate,
+            $inactive,
+            null
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Selected client's complete RIGHT network
+        |--------------------------------------------------------------------------
+        */
+
+        $rightInvestmentBalance = $balanceClient->getLegInvestmentBalance(
+            1,
+            $startDate,
+            $endDate,
+            $inactive,
+            null
+        );
 
         return response()->json([
             'success' => true,
-            'client_id' => $client->id,
-            'client_name' => $client->name,
+
+            'client_id' => $balanceClient->id,
+            'client_name' => $balanceClient->name,
+
+            'balance_client_id' => $balanceClient->id,
+            'balance_client_name' => $balanceClient->name,
+
             'filters' => [
                 'start_date' => $startDate,
                 'end_date' => $endDate,
                 'inactive' => $inactive,
                 'client_id' => $filterClientId,
             ],
+
             'left_investment_balance' => $leftInvestmentBalance,
             'right_investment_balance' => $rightInvestmentBalance,
         ]);

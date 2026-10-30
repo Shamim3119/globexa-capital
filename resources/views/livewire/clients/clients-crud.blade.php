@@ -168,10 +168,7 @@
                                 </div>
                             </div>
                         </div>
-
                     </div>
-
-
                     {{-- Table --}}
                     <div class="table-responsive">
 
@@ -209,9 +206,7 @@
                                         Update
                                     </th>
 
-                                    <th style="text-align:center">
-                                        Status
-                                    </th>
+                                    
 
                                     <th style="text-align:right">
                                         Deposit
@@ -224,8 +219,11 @@
                                     <th style="text-align:right">
                                         Income
                                     </th>
+                                    <th class="text-center"  >
+                                     ST
+                                    </th>
 
-                                    <th style="text-align:center; width:150px;">
+                                    <th style="text-align:center; width:160px;">
                                         Action
                                     </th>
 
@@ -310,16 +308,6 @@
                                             {{ \Carbon\Carbon::parse($client->updated_at)->format('j M y g:i A') }}
                                         </td>
 
-
-                                        {{-- Status --}}
-                                        <td
-                                            class="{{ $client->inactive ? 'text-danger' : 'text-success' }}"
-                                            style="text-align:center"
-                                        >
-                                            {{ $client->inactive == 0 ? 'Active' : 'Inactive' }}
-                                        </td>
-
-
                                         {{-- Deposit --}}
                                         <td style="text-align:right">
                                             {{ number_format($client->deposit_balance, 2) }}
@@ -338,6 +326,19 @@
                                         </td>
 
 
+                                        {{-- Status --}}
+                                        <td class="text-center">
+                                            @if($client->inactive == 0)
+                                                <i class="bi bi-check-circle-fill text-success"
+                                                title="Active"
+                                                style="font-size:18px;"></i>
+                                            @else
+                                                <i class="bi bi-x-circle-fill text-danger"
+                                                title="Inactive"
+                                                style="font-size:18px;"></i>
+                                            @endif
+                                        </td>
+
                                         {{-- Actions --}}
                                         <td style="text-align:center">
 
@@ -348,6 +349,16 @@
                                                 title="Edit"
                                             >
                                                 <i class="bi bi-pencil-square"></i>
+                                            </button>
+
+                                            {{-- Access Button --}}
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-outline-primary"
+                                                wire:click="showAccessControl({{ $client->id }})"
+                                                title="Client Access Control"
+                                            >
+                                                <i class="bi bi-shield-lock"></i>
                                             </button>
 
 
@@ -472,115 +483,140 @@
 
  {!! Toast::get_toast_message() !!}
 
-    <div    wire:ignore.self  class="modal fade modal-lg" id="ModalClient" tabindex="-1" aria-labelledby="ModalLiveLabel" style="display: none;" aria-hidden="true">
-        <div class="modal-dialog">
+    {{-- Client Details Modal --}}
+    <div wire:ignore.self class="modal fade" id="ModalClient" tabindex="-1" aria-labelledby="ModalLiveLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h1 class="modal-title fs-5" id="ModalLiveLabel">Client Details</h1>
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title fw-bold" id="ModalLiveLabel">
+                        <i class="bi bi-person-vcard me-2"></i> Client Details
+                    </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-
                     @if($selectedClient)
-
-                        <div class="row">
-
-                            <div class="col-md-4 text-center">
-                                @if($selectedClient->photo)
-                                    <img
-                                        src="{{ asset('storage/' . $selectedClient->photo) }}"
-                                        class="img-fluid rounded"
-                                        style="max-height:200px;"
-                                    >
+                        @php
+                            $client = $selectedClient;
+                            $slot = $selectedSalarySlot;
+                            $dateFormat = fn ($value) => $value ? \Carbon\Carbon::parse($value)->format('d M Y, h:i A') : '—';
+                            $money = fn ($value) => number_format((float) ($value ?? 0), 2);
+                        @endphp
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-3 text-center">
+                                @if($client->photo)
+                                    <img src="{{ asset('storage/' . $client->photo) }}" class="img-fluid rounded border" alt="Client photo" style="max-height:180px; object-fit:contain;">
                                 @else
-                                    <img
-                                        src="https://via.placeholder.com/200"
-                                        class="img-fluid rounded"
-                                    >
+                                    <div class="border rounded bg-light py-5"><i class="bi bi-person-circle text-secondary" style="font-size:5rem"></i></div>
                                 @endif
+                                <div class="fw-semibold mt-2">{{ $client->name }}</div>
+                                <div class="text-muted small">Client #{{ $client->id }}</div>
+                                <span class="badge {{ $client->inactive ? 'bg-danger' : 'bg-success' }} mt-1">{{ $client->inactive ? 'Inactive' : 'Active' }}</span>
                             </div>
-
-                            <div class="col-md-8">
-
-                                <table class="table table-bordered">
-
-                                    <tr>
-                                        <th width="30%">ID</th>
-                                        <td>{{ $selectedClient->id }}</td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>Name</th>
-                                        <td>{{ $selectedClient->name }}</td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>Email</th>
-                                        <td>{{ $selectedClient->email }}</td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>Phone</th>
-                                        <td>{{ $selectedClient->phone }}</td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>Address</th>
-                                        <td>{{ $selectedClient->address }}</td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>Status</th>
-                                        <td>
-                                            {{ $selectedClient->inactive ? 'Inactive' : 'Active' }}
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>Team A</th>
-                                        <td>{{ $leftCount }}</td>
-                                    </tr>
-                                    <tr>
-                                        <th>Team B</th>
-                                        <td>{{ $rightCount }}</td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>Team A Reference</th>
-                                        <td>
-                                            <span id="leftRef">
-                                                {{ 'https://globexacapital.com?ref='.$selectedClient->left_side }}
-                                            </span>
-
-                                            <button
-                                                type="button"
-                                                class="btn btn-sm btn-outline-primary ms-2"
-                                                onclick="copyText('{{ 'https://globexacapital.com?ref='.$selectedClient->left_side }}')"
-                                            >
-                                            <i class="bi bi-copy"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <th>Team B Reference</th>
-                                        <td>
-                                            <span id="rightRef">
-                                                {{ 'https://globexacapital.com?ref='.$selectedClient->right_side }}
-                                            </span>
-
-                                            <button
-                                                type="button"
-                                                class="btn btn-sm btn-outline-primary ms-2"
-                                                onclick="copyText('{{ 'https://globexacapital.com?ref='.$selectedClient->right_side }}')"
-                                            >
-                                            <i class="bi bi-copy"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-
-                                </table>
+                            <div class="col-md-9">
+                                <div class="card h-100">
+                                    <div class="card-header fw-semibold">Account Information</div>
+                                    <div class="card-body p-0">
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-bordered mb-0 align-middle">
+                                                <tbody>
+                                                    <tr><th style="width:28%">Email</th><td>{{ $client->email ?: '—' }}</td></tr>
+                                                    <tr><th>Phone</th><td>{{ $client->phone ?: '—' }}</td></tr>
+                                                    <tr><th>Address</th><td>{{ $client->address ?: '—' }}</td></tr>
+                                                    <tr><th>Account Level</th><td>{{ $client->level ?? '—' }}</td></tr>
+                                                    <tr><th>Verification</th><td>
+                                                        @if((int) $client->verification_status === 1)
+                                                            <span class="badge bg-success">Verified</span>
+                                                        @elseif((int) $client->verification_status === 2)
+                                                            <span class="badge bg-warning text-dark">Pending</span>
+                                                        @else
+                                                            <span class="badge bg-secondary">Not Verified</span>
+                                                        @endif
+                                                    </td></tr>
+                                                    <tr><th>Registered At</th><td>{{ $dateFormat($client->created_at) }}</td></tr>
+                                                    <tr><th>Account Updated</th><td>{{ $dateFormat($client->updated_at) }}</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-lg-6">
+                                <div class="card h-100 border-primary">
+                                    <div class="card-header fw-semibold"><i class="bi bi-award me-1"></i> Rank & Salary Slot</div>
+                                    <div class="card-body p-0">
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-bordered mb-0 align-middle">
+                                                 
+                                                <tr><th>Rank Name</th><td>{{ $slot?->name ?? 'Not assigned' }}</td></tr>
+                                                <tr><th>Rank Code / Level</th><td>{{ $slot?->rank ?? '—' }}</td></tr>
+                                                <tr><th>Rank Assigned At</th><td>{{ $dateFormat($client->rank_create_at) }}</td></tr>
+                                                <tr><th>Rank Updated At</th><td>{{ $dateFormat($client->rank_update_at) }}</td></tr>
+                                                <tr><th>Required Left Amount</th><td class="text-end">{{ $slot ? $money($slot->left_amount) : '—' }}</td></tr>
+                                                <tr><th>Required Right Amount</th><td class="text-end">{{ $slot ? $money($slot->right_amount) : '—' }}</td></tr>
+                                                <tr><th>Salary Slot Amount</th><td class="text-end">{{ $slot ? $money($slot->salary_amount) : '—' }}</td></tr>
+                                                <tr><th>Minimum Sales</th><td class="text-end">{{ $slot ? $money($slot->minimum_sales) : '—' }}</td></tr>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="card h-100">
+                                    <div class="card-header fw-semibold"><i class="bi bi-diagram-3 me-1"></i> Referral Network</div>
+                                    <div class="card-body">
+                                        <table class="table table-sm table-bordered align-middle">
+                                            <tr><th style="width:40%">Referrer</th><td>
+                                                @if($client->parent)
+                                                    #{{ $client->parent->id }} — {{ $client->parent->name }}
+                                                @else
+                                                    Root / None
+                                                @endif
+                                            </td></tr>
+                                            <tr><th>Referrer Side</th><td>{{ $client->site === null ? '—' : ((int) $client->site === 0 ? 'Team A (Left)' : 'Team B (Right)') }}</td></tr>
+                                            <tr><th>Team A Members</th><td>{{ $leftCount }}</td></tr>
+                                            <tr><th>Team B Members</th><td>{{ $rightCount }}</td></tr>
+                                        </table>
+                                        <label class="form-label small fw-semibold">Team A Referral Link</label>
+                                        <div class="input-group input-group-sm mb-2">
+                                            <input type="text" class="form-control" readonly value="{{ $client->left_side ? url('/?ref=' . $client->left_side) : '' }}">
+                                            <button type="button" class="btn btn-outline-primary" onclick="copyText(@js($client->left_side ? url('/?ref=' . $client->left_side) : ''))" title="Copy Team A link"><i class="bi bi-copy"></i></button>
+                                        </div>
+                                        <label class="form-label small fw-semibold">Team B Referral Link</label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="text" class="form-control" readonly value="{{ $client->right_side ? url('/?ref=' . $client->right_side) : '' }}">
+                                            <button type="button" class="btn btn-outline-primary" onclick="copyText(@js($client->right_side ? url('/?ref=' . $client->right_side) : ''))" title="Copy Team B link"><i class="bi bi-copy"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header fw-semibold"><i class="bi bi-wallet2 me-1"></i> Financial Summary</div>
+                            <div class="card-body">
+                                <div class="row g-2 text-center">
+                                    @foreach([
+                                        'Main Balance' => $client->balance,
+                                        'Deposit Balance' => $client->deposit_balance,
+                                        'Investment Balance' => $client->investment_balance,
+                                        'Income Balance' => $client->income_balance,
+                                        'Left Balance' => $client->left_balance,
+                                        'Right Balance' => $client->right_balance,
+                                    ] as $label => $amount)
+                                        <div class="col-6 col-md-4 col-lg-2">
+                                            <div class="border rounded bg-light p-2 h-100">
+                                                <div class="text-muted small">{{ $label }}</div>
+                                                <div class="fw-bold text-break">{{ $money($amount) }}</div>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    @else
+                        <div class="text-center text-muted py-4">Loading client details...</div>
                     @endif
                 </div>
                 <div class="modal-footer">
@@ -919,34 +955,218 @@
         </div>
     </div>
 
-    <script>
-        function copyText(text)
-        {
-            navigator.clipboard.writeText(text)
-                .then(() => {
-                })
-                .catch(err => {
-                });
-        }
 
+    {{-- =====================================================
+     CLIENT ACCESS CONTROL MODAL
+===================================================== --}}
 
-        document.addEventListener('livewire:init', () => {
+<div
+    wire:ignore.self
+    class="modal fade"
+    id="clientAccessModal"
+    tabindex="-1"
+    aria-labelledby="clientAccessModalLabel"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-dialog-centered">
 
-            Livewire.on('close-verification-modal', () => {
+        <div class="modal-content">
 
-                const modalElement =
-                    document.getElementById('ModalVerification');
+            {{-- Header --}}
 
-                const modal =
-                    bootstrap.Modal.getInstance(modalElement);
+            <div class="modal-header">
 
-                if (modal) {
-                    modal.hide();
-                }
+                <h5
+                    class="modal-title"
+                    id="clientAccessModalLabel"
+                >
+                    <i class="bi bi-shield-lock me-2"></i>
+                    Client Access Control
+                </h5>
 
-            });
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close"
+                ></button>
 
+            </div>
+
+            {{-- Body --}}
+
+            <div class="modal-body">
+
+                <div class="mb-3">
+
+                    <div class="fw-bold">
+                        {{ $accessClientName }}
+                    </div>
+
+                    <div class="text-muted small">
+                        Client ID: {{ $accessClientId }}
+                    </div>
+
+                </div>
+
+                <div class="alert alert-light border small">
+                    Enable or disable individual client operations.
+                    Changes take effect after saving.
+                </div>
+
+                @php
+                    $accessItems = [
+                        [
+                            'label' => 'Deposit',
+                            'field' => 'can_deposit',
+                        ],
+                        [
+                            'label' => 'Withdraw',
+                            'field' => 'can_withdraw',
+                        ],
+                        [
+                            'label' => 'Investment',
+                            'field' => 'can_investment',
+                        ],
+                        [
+                            'label' => 'P2P',
+                            'field' => 'can_p2p',
+                        ],
+                        [
+                            'label' => 'Transfer',
+                            'field' => 'can_transfer',
+                        ],
+                        [
+                            'label' => 'Account',
+                            'field' => 'can_account',
+                        ],
+                    ];
+                @endphp
+
+                @foreach($accessItems as $item)
+
+                    <div
+                        class="d-flex justify-content-between align-items-center border-bottom py-3"
+                        wire:key="access-{{ $item['field'] }}"
+                    >
+
+                        <label
+                            class="fw-semibold mb-0"
+                            for="access-{{ $item['field'] }}"
+                        >
+                            {{ $item['label'] }}
+                        </label>
+
+                        <div class="form-check form-switch">
+
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                role="switch"
+                                id="access-{{ $item['field'] }}"
+                                wire:model="{{ $item['field'] }}"
+                            >
+
+                        </div>
+
+                    </div>
+
+                @endforeach
+
+                @error('accessClientId')
+                    <div class="text-danger small mt-2">
+                        {{ $message }}
+                    </div>
+                @enderror
+
+            </div>
+
+            {{-- Footer --}}
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    wire:click="updateAccessControl"
+                    wire:loading.attr="disabled"
+                    wire:target="updateAccessControl"
+                >
+                    <span
+                        wire:loading.remove
+                        wire:target="updateAccessControl"
+                    >
+                        <i class="bi bi-check-circle me-1"></i>
+                        Save Access
+                    </span>
+
+                    <span
+                        wire:loading
+                        wire:target="updateAccessControl"
+                    >
+                        Saving...
+                    </span>
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function copyText(text) {
+        navigator.clipboard.writeText(text)
+            .catch(error => console.error('Copy failed:', error));
+    }
+
+    document.addEventListener('livewire:init', () => {
+
+        // Existing verification modal
+        Livewire.on('close-verification-modal', () => {
+
+            const element = document.getElementById('ModalVerification');
+
+            if (element) {
+                bootstrap.Modal.getInstance(element)?.hide();
+            }
         });
-    </script>
+
+        // Open Client Access Control modal
+        Livewire.on('open-client-access-modal', () => {
+
+            const element = document.getElementById('clientAccessModal');
+
+            if (!element) {
+                console.error('Client Access modal not found');
+                return;
+            }
+
+            bootstrap.Modal.getOrCreateInstance(element).show();
+        });
+
+        // Close Client Access Control modal
+        Livewire.on('close-client-access-modal', () => {
+
+            const element = document.getElementById('clientAccessModal');
+
+            if (element) {
+                bootstrap.Modal.getInstance(element)?.hide();
+            }
+        });
+
+    });
+</script>
 
 </div>

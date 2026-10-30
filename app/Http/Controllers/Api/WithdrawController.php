@@ -286,8 +286,7 @@ class WithdrawController extends Controller
 
             $withdrawAmount = (float) $request->amount;
 
-            $totalDeduction =
-                $withdrawAmount + $charge;
+            $totalDeduction = $withdrawAmount;
 
             // =================================================
             // Check Income Balance
@@ -321,8 +320,7 @@ class WithdrawController extends Controller
 
                 $conversionRate = 1;
 
-                $conversionAmount =
-                    $withdrawAmount;
+                $conversionAmount = $withdrawAmount - $charge;
 
             } elseif ($operatorTypeId === 7) {
 

@@ -57,20 +57,38 @@ Route::post(
     [ResetPasswordController::class, 'reset']
 );
 
+
+
+
+/*
+|--------------------------------------------------------------------------
+| REGISTRATION ROUTES WITH RATE LIMITING
+|--------------------------------------------------------------------------
+*/
+
+// Validate referral link
+// Maximum 20 requests per minute per IP
 Route::post(
     '/check-ref',
     [RegistrationController::class, 'checkRef']
-);
+)->middleware('throttle:check-ref');
 
-Route::post(
-    '/registration',
-    [RegistrationController::class, 'store']
-);
 
+// Send registration OTP
+// Maximum 3 requests per 10 minutes per IP
+// Maximum 5 requests per hour per email
 Route::post(
     '/register',
     [RegistrationController::class, 'varifiy']
-);
+)->middleware('throttle:registration-otp');
+
+
+// Verify OTP and complete registration
+// Maximum 5 requests per minute per IP
+Route::post(
+    '/registration',
+    [RegistrationController::class, 'store']
+)->middleware('throttle:registration-submit');
 
 
 /*

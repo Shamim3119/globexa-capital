@@ -16,6 +16,24 @@ export default function AccountForm({ onSaveSuccess }) {
 
     const { showToast } = useToast();
 
+    // Account access permission from login
+    const getAccountAccess = () => {
+        try {
+            const user = JSON.parse(
+                localStorage.getItem("user") || "{}"
+            );
+
+            return user.can_account === true ||
+                user.can_account === 1 ||
+                user.can_account === "1";
+
+        } catch {
+            return false;
+        }
+    };
+
+    const canAccount = getAccountAccess();
+
     const {
         id,
 
@@ -52,9 +70,18 @@ export default function AccountForm({ onSaveSuccess }) {
     } = useAccount();
 
     const handleSubmit = async (e) => {
+
         e.preventDefault();
 
         const result = await saveAccount();
+
+        if (!canAccount) {
+            showToast(
+                "Deposit permission is disabled for your account.",
+                "danger"
+            );
+            return;
+        }
 
         if (result?.success) {
             showToast(
@@ -297,13 +324,21 @@ export default function AccountForm({ onSaveSuccess }) {
 
                     {/* Buttons */}
                     <div className="d-flex gap-2">
+
+
+
                         <button
                             type="submit"
                             className="btn btn-primary flex-fill"
-                            disabled={loading}
+                            disabled={loading || !canAccount}
+                            title={
+                                !canAccount
+                                    ? "Account permission is disabled for your account."
+                                    : ""
+                            }
                         >
                             <IconCheck
-                                size={19}
+                                size={20}
                                 className="me-1"
                             />
                             {loading
@@ -313,19 +348,30 @@ export default function AccountForm({ onSaveSuccess }) {
                                 : "Save Account"}
                         </button>
 
+
+
+
                         {id && (
+
+
                             <button
                                 type="button"
                                 className="btn btn-secondary"
                                 onClick={resetForm}
-                                disabled={loading}
+                                disabled={loading || !canAccount}
+                                title={
+                                    !canAccount
+                                        ? "Account permission is disabled for your account."
+                                        : ""
+                                }
                             >
                                 <IconX
-                                    size={19}
+                                    size={20}
                                     className="me-1"
                                 />
                                 Cancel Edit
                             </button>
+                            
                         )}
                     </div>
                 </div>

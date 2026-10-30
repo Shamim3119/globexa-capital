@@ -55,11 +55,11 @@ export function IncomeProvider({ children }) {
         },
         {
             label: "Salary Income",
-            value: "Salaries Income",
+            value: "Salary Income",
         },
         {
             label: "IB Income",
-            value: "IBS Income",
+            value: "IB Income",
         },
     ];
 

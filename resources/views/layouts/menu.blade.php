@@ -82,10 +82,30 @@
               </li>
 
               <li class="nav-item">
+                <a href="{{ route('rank-client-hero.index') }}" class="nav-link {{ request()->routeIs('rank-client-hero.*') ? 'active' : '' }}">
+                  <i class="nav-icon bi bi-award"></i>
+                  <p>Rank Client Hero</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
                 <a href="{{ route('deposit.index') }}" class="nav-link {{ request()->routeIs('deposit*') ? 'active' : '' }}">
                 <i class="nav-icon bi bi-plus-circle"></i>
                     <p>Deposit</p>
                 </a>
+              </li>
+
+              {{-- Investment Report --}}
+
+              <li class="nav-item">
+
+                  <a
+                      href="{{ route('investment.index') }}"
+                      class="nav-link {{ request()->routeIs('investment.index') ? 'active' : '' }}"
+                  >
+                      <i class="nav-icon bi bi-graph-up-arrow"></i>
+                      <p>Investment</p>
+                  </a>
               </li>
 
               <li class="nav-item">

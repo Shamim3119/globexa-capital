@@ -7,6 +7,8 @@ import {
     IconArrowRight,
     IconLoader2,
     IconArrowLeft,
+    IconEye,
+    IconEyeOff,
 } from "@tabler/icons-react";
 
 import AuthLayout from "../../layouts/AuthLayout";
@@ -23,9 +25,12 @@ export default function Login() {
 
     const [loginId, setLoginId] = useState("");
     const [password, setPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+
+    
 
 
     const getDeviceId = () => {
@@ -258,47 +263,47 @@ export default function Login() {
 
                 <div className="mb-3">
 
-
                     <label className="form-label">
-
                         Password
-
                     </label>
 
-
-                    <div className="input-icon">
-
+                    <div className="input-icon position-relative">
 
                         <span className="input-icon-addon">
-
-                            <IconLock size={18}/>
-
+                            <IconLock size={18} />
                         </span>
 
-
-
                         <input
-
-                            type="password"
-
+                            type={showPassword ? "text" : "password"}
                             className="form-control"
-
                             placeholder="Password"
-
                             value={password}
-
-                            onChange={
-                                e =>
-                                setPassword(
-                                    e.target.value
-                                )
-                            }
-
+                            onChange={(e) => setPassword(e.target.value)}
+                            style={{ paddingRight: "45px" }}
                         />
 
+                        <button
+                            type="button"
+                            className="btn btn-link text-muted p-0"
+                            onClick={() => setShowPassword(!showPassword)}
+                            aria-label={showPassword ? "Hide password" : "Show password"}
+                            aria-pressed={showPassword}
+                            style={{
+                                position: "absolute",
+                                right: "12px",
+                                top: "50%",
+                                transform: "translateY(-50%)",
+                                zIndex: 2,
+                            }}
+                        >
+                            {showPassword ? (
+                                <IconEyeOff size={20} />
+                            ) : (
+                                <IconEye size={20} />
+                            )}
+                        </button>
 
                     </div>
-
 
                 </div>
 
@@ -318,7 +323,7 @@ export default function Login() {
 
                     </label>
 
-
+ 
                     <button
                         type="button"
                         className="btn btn-link p-0"
@@ -326,7 +331,7 @@ export default function Login() {
                     >
                         Forgot Password?
                     </button>
-
+ 
                 </div>
 
 

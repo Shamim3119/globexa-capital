@@ -56,6 +56,34 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
   * Author: BootstrapMade.com
   * License: https://bootstrapmade.com/license/
   ======================================================== -->
+
+  <style>
+    /* Registration Password Eye Button */
+
+#registration-info .input-group .form-control {
+    border-right: 0;
+}
+
+#registration-info .input-group .btn {
+    border-color: #dee2e6;
+    background-color: #fff;
+    color: #6c757d;
+    min-width: 45px;
+}
+
+#registration-info .input-group .btn:hover {
+    background-color: #f8f9fa;
+    color: #003366;
+}
+
+#registration-info .input-group .btn:focus {
+    box-shadow: none;
+}
+
+#registration-info .input-group .btn i {
+    font-size: 18px;
+}
+    </style>
 </head>
 
 <body class="index-page">
@@ -104,7 +132,7 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
           <div class="d-flex flex-wrap gap-3 app-download-buttons">
 
  
-  <a href="#" class="btn-app-download android-btn">
+  <a href="globexacapital.apk" class="btn-app-download android-btn">
       <i class="bi bi-android2"></i>
       <span>
           <small>Download for</small>
@@ -452,14 +480,16 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
                   <p>Head Office Dhaka Uttara </p>
                 </div>
               </div><!-- End Info Item -->
-
+ <!--
               <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="300">
                 <i class="bi bi-telephone flex-shrink-0"></i>
                 <div>
+                   
                   <h3>Call Us</h3>
                   <p>+8801732955000</p>
+
                 </div>
-              </div><!-- End Info Item -->
+              </div> -->  <!-- End Info Item -->
 
               <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="400">
                 <i class="bi bi-envelope flex-shrink-0"></i>
@@ -568,8 +598,10 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
           <div class="footer-contact pt-3">
             <p>Head Office </p>
             <p>Dhaka Uttara</p>
+            <!--
             <p class="mt-3"><strong>Phone:</strong> <span>+8801732955000</span></p>
             <p><strong>Email:</strong> <span>globexacapital@gmail.com</span></p>
+              -->
           </div>
         </div>
 
@@ -645,228 +677,244 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
 
     async function updateRegistration() {
 
-        event.preventDefault();
+        const otp =
+            document.getElementById('otp').value.trim();
 
-        const otp = document.getElementById('otp').value.trim();
+        const registrationToken =
+            document.getElementById('registration_token').value;
 
-        let isValid = true;
+        const errorElement =
+            document.getElementById('otp-error');
 
-        // Hide all errors
-        document.querySelectorAll('.text-danger').forEach(el => {
-            el.style.display = 'none';
-        });
+        const button =
+            document.getElementById('submitOtp');
 
-        if (!otp) {
-            document.getElementById('otp-error').style.display = 'block';
-            isValid = false;
+        errorElement.style.display = 'none';
+
+        if (!/^\d{6}$/.test(otp)) {
+            errorElement.textContent =
+                'Enter a valid 6-digit OTP.';
+            errorElement.style.display = 'block';
+            return;
         }
 
-        if (otp != document.getElementById('exist_otp').value.trim()) {
-            document.getElementById('otp-error').style.display = 'block';
-            isValid = false;
-        }
-
-
-        if (!isValid) {
-            return false;
-        } 
-
-
-        const name = document.getElementById('name').value.trim();
-        const email = document.getElementById('email').value.trim();
-        const phone = document.getElementById('phone').value.trim();
-        const password = document.getElementById('password').value.trim();
-
-        const referral_id = document.getElementById('referral_id').value.trim();
-        const referral_side = document.getElementById('referral_side').value.trim();
-        const level = document.getElementById('level').value.trim();
-
-        document.getElementById('submitOtp').innerHTML = "Waiting......";
-        document.getElementById('submitOtp').disabled = true;
-
-        axios.defaults.headers.common['X-CSRF-TOKEN'] = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        button.disabled = true;
+        button.textContent = 'Verifying...';
 
         try {
 
-            const response = await axios.post('/api/registration', {
-                name: name,
-                email: email,
-                phone: phone,
-                password: password,
+            const response = await axios.post(
+                '/api/registration',
+                {
+                    registration_token: registrationToken,
+                    otp: otp
+                }
+            );
 
-                level: level,
-                referral_id: referral_id,
-                referral_side: referral_side,
-            });
+            if (response.data.success) {
 
-            let cont = ""; 
+                document.getElementById(
+                    'registration-info'
+                ).innerHTML = `
+                    <div class="alert alert-success">
+                        Registration successful.
+                        Please check your email.
+                    </div>
+                `;
 
-            document.getElementById('registration-info').innerHTML = response.data.message;
+                setTimeout(() => {
+                    window.location.href = window.location.pathname;
+                }, 3000);
 
-            setTimeout(() => {
-                window.location.href = window.location.pathname;
-            }, 3000);
-
+            }
 
         } catch (error) {
 
-            if (error.response && error.response.status === 422) {
+            errorElement.textContent =
+                error.response?.data?.message ||
+                'OTP verification failed.';
 
-                let errors = error.response.data.errors;
+            errorElement.style.display = 'block';
 
-                Object.keys(errors).forEach(field => {
+            button.disabled = false;
+            button.textContent = 'Submit OTP';
 
-                    let errorElement = document.getElementById(field + '-error');
-
-                    if (errorElement) {
-                        errorElement.textContent = errors[field][0];
-                        errorElement.style.display = 'block';
-                    }
-                });
-
-            } else {
-
-                alert(
-                    error.response?.data?.message ||
-                    'Something went wrong.'
-                );
-
-            }
-            document.getElementById('submitOtp').innerHTML = "Submit OTP";
-            document.getElementById('submitOtp').disabled = false;
         }
-
     }
 
-    async function submitRegister() {
 
-        event.preventDefault();
+    async function submitRegister() {
 
         const name = document.getElementById('name').value.trim();
         const email = document.getElementById('email').value.trim();
         const phone = document.getElementById('phone').value.trim();
-        const password = document.getElementById('password').value.trim();
-        const confirmPassword = document.getElementById('confirm_password').value.trim();
+        const password = document.getElementById('password').value;
+        const confirmPassword =
+            document.getElementById('confirm_password').value;
 
-        const referral_id = document.getElementById('referral_id').value.trim();
-        const referral_side = document.getElementById('referral_side').value.trim();
-        const level = document.getElementById('level').value.trim();
+        const referral_id =
+            document.getElementById('referral_id').value.trim();
 
-        let isValid = true;
+        const referral_side =
+            document.getElementById('referral_side').value.trim();
 
-        // Hide all errors
+        const referral_code =
+            document.getElementById('referral_code').value.trim();
+
+        const button = document.getElementById('submitDetails');
+
         document.querySelectorAll('.text-danger').forEach(el => {
             el.style.display = 'none';
         });
 
-        if (!name) {
-            document.getElementById('name-error').style.display = 'block';
-            isValid = false;
+        if (!name || !email || !phone || !password) {
+            alert('Please complete all required fields.');
+            return;
         }
 
-        if (!email) {
-            document.getElementById('email-error').style.display = 'block';
-            isValid = false;
+        if (password.length < 8) {
+            alert('Password must contain at least 8 characters.');
+            return;
         }
-
-        if (!phone) {
-            document.getElementById('phone-error').style.display = 'block';
-            isValid = false;
-        }
-
-        if (!password) {
-            document.getElementById('password-error').style.display = 'block';
-            isValid = false;
-        }
-
+        
         if (password !== confirmPassword) {
-            document.getElementById('confirm_password-error').textContent = 'Passwords do not match';
-            document.getElementById('confirm_password-error').style.display = 'block';
-            isValid = false;
+            const error =
+                document.getElementById('confirm_password-error');
+
+            error.textContent = 'Passwords do not match';
+            error.style.display = 'block';
+            return;
         }
 
-        if (!isValid) {
-            return false;
-        } 
 
-        document.getElementById('submitDetails').innerHTML = "Waiting......";
-        document.getElementById('submitDetails').disabled = true;
- 
- 
-        axios.defaults.headers.common['X-CSRF-TOKEN'] = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        const turnstileToken =
+            registrationTurnstileId !== null && window.turnstile
+                ? turnstile.getResponse(registrationTurnstileId)
+                : '';
+
+        if (!turnstileToken) {
+            const errorElement = document.getElementById('turnstile-error');
+
+            if (errorElement) {
+                errorElement.style.display = 'block';
+            }
+
+            alert('Please complete the security verification.');
+            return false;
+        }
+
+        button.disabled = true;
+        button.textContent = 'Sending OTP...';
 
         try {
 
             const response = await axios.post('/api/register', {
-                name: name,
-                email: email,
-                phone: phone,
-                password: password,
+                name,
+                email,
+                phone,
+                password,
                 password_confirmation: confirmPassword,
-
-                level: level,
-                referral_id: referral_id,
-                referral_side: referral_side,
+                referral_id,
+                referral_side,
+                referral_code,
+                turnstile_token: turnstileToken
             });
 
-            let cont = ""; 
+            const registrationToken =
+                response.data.registration_token;
 
-            cont = cont + "<input type='hidden' name='referral_id' id='referral_id' value='" + response.data.referral_id + "'>";
-            cont = cont + "<input type='hidden' name='referral_side' id='referral_side' value='" + response.data.referral_side + "'>";
-            cont = cont + "<input type='hidden' name='level' id='level' value='" + response.data.level + "'>";
-            cont = cont + "<input type='hidden' name='name' id='name' value='" + response.data.name + "'>";
-            cont = cont + "<input type='hidden' name='email' id='email' value='" + response.data.email + "'>";
-            cont = cont + "<input type='hidden' name='phone' id='phone' value='" + response.data.phone + "'>";
-            cont = cont + "<input type='hidden' name='password' id='password' value='" + response.data.password + "'>";
-            cont = cont + "<input type='hidden' name='exist_otp' id='exist_otp' value='" + response.data.otp + "'>";
+            if (!registrationToken) {
+                throw new Error('Registration token missing.');
+            }
 
+            const container =
+                document.getElementById('registration-info');
 
-            cont = cont + "<div class='mb-3'>";
-            cont = cont + "<div class='alert alert-success'>OTP sent successfully! Please check your email.</div>";
-            cont = cont + "<label class='form-label'>Provide your mail OTP</label>";
-            cont = cont + "<input type='text' class='form-control col-12' placeholder='OTP' name='otp' id='otp' value=''>";
-            cont = cont + "<span style='display: none;' id='otp-error' class='text-danger'>OTP is required</span>";
-            cont = cont + "</div>";
+            container.replaceChildren();
 
-            cont = cont + "<div class='m-3 d-flex justify-content-center'>";
-            cont = cont + "<button id='submitOtp' type='button' onclick='updateRegistration()' class='btn btn-primary'>Submit OTP</button>";
-            cont = cont + "</div>";
- 
-            document.getElementById('registration-info').innerHTML = cont;
+            const message = document.createElement('div');
+            message.className = 'alert alert-success';
+            message.textContent =
+                'OTP sent successfully! Please check your email.';
 
-          //  alert(document.getElementById('exist_otp').value.trim())
- 
+            const tokenInput = document.createElement('input');
+            tokenInput.type = 'hidden';
+            tokenInput.id = 'registration_token';
+            tokenInput.value = registrationToken;
 
+            const label = document.createElement('label');
+            label.className = 'form-label';
+            label.textContent = 'Provide your email OTP';
 
+            const otpInput = document.createElement('input');
+            otpInput.type = 'text';
+            otpInput.id = 'otp';
+            otpInput.className = 'form-control';
+            otpInput.placeholder = 'Enter 6-digit OTP';
+            otpInput.maxLength = 6;
+            otpInput.inputMode = 'numeric';
+            otpInput.autocomplete = 'one-time-code';
+
+            const error = document.createElement('span');
+            error.id = 'otp-error';
+            error.className = 'text-danger';
+            error.style.display = 'none';
+
+            const submitButton = document.createElement('button');
+            submitButton.id = 'submitOtp';
+            submitButton.type = 'button';
+            submitButton.className = 'btn btn-primary mt-3';
+            submitButton.textContent = 'Submit OTP';
+
+            submitButton.addEventListener(
+                'click',
+                updateRegistration
+            );
+
+            container.append(
+                message,
+                tokenInput,
+                label,
+                otpInput,
+                error,
+                submitButton
+            );
 
         } catch (error) {
 
-            if (error.response && error.response.status === 422) {
+            const responseData = error.response?.data;
+            const errors = responseData?.errors || {};
 
-                let errors = error.response.data.errors;
+            let displayedError = false;
 
-                Object.keys(errors).forEach(field => {
+            Object.keys(errors).forEach(field => {
 
-                    let errorElement = document.getElementById(field + '-error');
+                const errorElement =
+                    document.getElementById(field + '-error');
 
-                    if (errorElement) {
-                        errorElement.textContent = errors[field][0];
-                        errorElement.style.display = 'block';
-                    }
-                });
+                if (errorElement) {
+                    errorElement.textContent = errors[field][0];
+                    errorElement.style.display = 'block';
 
-            } else {
+                    displayedError = true;
+                }
+            });
 
+            if (!displayedError) {
                 alert(
-                    error.response?.data?.message ||
-                    'Something went wrong.'
+                    responseData?.message ||
+                    error.message ||
+                    'Unable to send OTP.'
                 );
-
             }
-            document.getElementById('submitDetails').innerHTML = "Submit Details";
-            document.getElementById('submitDetails').disabled = false;
+
+            if (registrationTurnstileId !== null && window.turnstile) {
+                turnstile.reset(registrationTurnstileId);
+            }
+
+            button.disabled = false;
+            button.textContent = 'Submit Details';
         }
-     
     }
 
 
@@ -898,6 +946,7 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
 
             cont = cont + "<input type='hidden' name='referral_id' id='referral_id' value='" + info[0] + "'>";
             cont = cont + "<input type='hidden' name='referral_side' id='referral_side' value='" + info[2] + "'>";
+            cont = cont + "<input type='hidden' id='referral_code' value='" + (BigInt(info[0]).toString(36) + info[2]) + "'>";
             cont = cont + "<input type='hidden' name='level' id='level' value='" + info[1] + "'>";
 
             cont = cont + " <div class='mb-3'>";
@@ -918,17 +967,86 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
             cont = cont + "<span style='display: none;' id='phone-error' class='text-danger'>Phone is required</span>";
             cont = cont + "</div>";
 
-            cont = cont + "<div class='mb-3'>";
-            cont = cont + "<label class='mb-2 d-block'>Password</label>";
-            cont = cont + "<input type='password' class='form-control' placeholder='Password' name='password' id='password' value=''>";
-            cont = cont + "<span style='display: none;' id='password-error' class='text-danger'>Password is required</span>";
-            cont = cont + "</div>";
+            cont += `
+                <div class="mb-3">
+                    <label class="mb-2 d-block">Password</label>
 
-            cont = cont + "<div class='mb-3'>";
-            cont = cont + "<label class='mb-2 d-block'>Confirm Password</label>";
-            cont = cont + "<input type='password' class='form-control' placeholder='Confirm Password' name='confirm_password' id='confirm_password' value=''>";
-            cont = cont + "<span style='display: none;' id='confirm_password-error' class='text-danger'>Confirm Password is required</span>";
-            cont = cont + "</div>";
+                    <div class="input-group">
+                        <input
+                            type="password"
+                            class="form-control"
+                            placeholder="Password"
+                            name="password"
+                            id="password"
+                            autocomplete="new-password"
+                        >
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            onclick="togglePassword('password', 'passwordEye')"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            <i id="passwordEye" class="bi bi-eye"></i>
+                        </button>
+                    </div>
+
+                    <span
+                        style="display:none;"
+                        id="password-error"
+                        class="text-danger"
+                    >
+                        Password is required
+                    </span>
+                </div>
+            `;
+
+            cont += `
+                <div class="mb-3">
+                    <label class="mb-2 d-block">Confirm Password</label>
+
+                    <div class="input-group">
+                        <input
+                            type="password"
+                            class="form-control"
+                            placeholder="Confirm Password"
+                            name="confirm_password"
+                            id="confirm_password"
+                            autocomplete="new-password"
+                        >
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            onclick="togglePassword('confirm_password', 'confirmPasswordEye')"
+                            aria-label="Show confirm password"
+                            aria-pressed="false"
+                        >
+                            <i id="confirmPasswordEye" class="bi bi-eye"></i>
+                        </button>
+                    </div>
+
+                    <span
+                        style="display:none;"
+                        id="confirm_password-error"
+                        class="text-danger"
+                    >
+                        Confirm Password is required
+                    </span>
+                </div>
+            `;
+
+            cont += `
+                    <div class="mb-3">
+                        <div id="registration-turnstile"></div>
+                        <span id="turnstile-error"
+                              class="text-danger"
+                              style="display:none;">
+                            Please complete the security verification.
+                        </span>
+                    </div>
+                `;
 
             cont = cont + "<div class='card-footer'>";
             cont = cont + "<div class='m-3 d-flex justify-content-center'>";
@@ -936,32 +1054,27 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
             cont = cont + "</div></div>";
 
  
+            removeRegistrationTurnstile();
+
             document.getElementById('registration-info').innerHTML = cont;
+
+            renderRegistrationTurnstile();
 
         } catch (error) {
 
-            if (error.response && error.response.status === 422) {
+            const errorElement =
+                document.getElementById('reference_link-error');
 
-                let errors = error.response.data.errors;
+            const message =
+                error.response?.data?.message ||
+                'Unable to validate referral link.';
 
-                Object.keys(errors).forEach(field => {
-
-                    let errorElement = document.getElementById(field + '-error');
-
-                    if (errorElement) {
-                        errorElement.textContent = errors[field][0];
-                        errorElement.style.display = 'block';
-                    }
-                });
-
-            } else {
-
-                alert(
-                    error.response?.data?.message ||
-                    'Something went wrong.'
-                );
-
+            if (errorElement) {
+                errorElement.textContent = message;
+                errorElement.style.display = 'block';
             }
+
+            console.error('Referral validation failed:', error);
         }
     }
 
@@ -969,7 +1082,7 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
   document.addEventListener('DOMContentLoaded', function () {
       const params = new URLSearchParams(window.location.search);
       const ref = params.get('ref');
-
+    
       if (ref) {
           document.getElementById('ref').value = window.location.href;
           // Scroll to registration section
@@ -983,6 +1096,131 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
  
  
 
+</script>
+
+
+
+<script
+    src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+    async
+    defer>
+</script>
+
+<script>
+    const TURNSTILE_SITE_KEY = @json(config('services.turnstile.site_key'));
+
+    let registrationTurnstileId = null;
+    let turnstileRenderTimer = null;
+
+    function removeRegistrationTurnstile() {
+        if (turnstileRenderTimer !== null) {
+            clearTimeout(turnstileRenderTimer);
+            turnstileRenderTimer = null;
+        }
+
+        if (registrationTurnstileId !== null && window.turnstile) {
+            try {
+                turnstile.remove(registrationTurnstileId);
+            } catch (error) {
+                console.warn('Turnstile cleanup failed:', error);
+            }
+        }
+
+        registrationTurnstileId = null;
+    }
+
+    function renderRegistrationTurnstile(attempt = 0) {
+        const container = document.getElementById('registration-turnstile');
+
+        if (!container) {
+            return;
+        }
+
+        if (!TURNSTILE_SITE_KEY) {
+            console.error('Turnstile site key is missing.');
+            return;
+        }
+
+        if (!window.turnstile) {
+            if (attempt >= 50) {
+                console.error('Cloudflare Turnstile failed to load.');
+                return;
+            }
+
+            turnstileRenderTimer = setTimeout(() => {
+                renderRegistrationTurnstile(attempt + 1);
+            }, 200);
+
+            return;
+        }
+
+        try {
+            registrationTurnstileId = turnstile.render(container, {
+                sitekey: TURNSTILE_SITE_KEY,
+                theme: 'auto',
+                'expired-callback': function () {
+                    const error = document.getElementById('turnstile-error');
+
+                    if (error) {
+                        error.textContent =
+                            'Security verification expired. Please verify again.';
+                        error.style.display = 'block';
+                    }
+                },
+                'error-callback': function () {
+                    const error = document.getElementById('turnstile-error');
+
+                    if (error) {
+                        error.textContent =
+                            'Security verification failed. Please retry.';
+                        error.style.display = 'block';
+                    }
+                }
+            });
+
+        } catch (error) {
+            console.error('Unable to render Turnstile:', error);
+        }
+    }
+
+
+
+    function togglePassword(inputId, iconId) {
+
+    const input = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+
+    if (!input || !icon) {
+        return;
+    }
+
+    const button = icon.closest('button');
+
+    if (input.type === 'password') {
+
+        input.type = 'text';
+
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+
+        if (button) {
+            button.setAttribute('aria-label', 'Hide password');
+            button.setAttribute('aria-pressed', 'true');
+        }
+
+    } else {
+
+        input.type = 'password';
+
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+
+        if (button) {
+            button.setAttribute('aria-label', 'Show password');
+            button.setAttribute('aria-pressed', 'false');
+        }
+    }
+}
 </script>
 </body>
 

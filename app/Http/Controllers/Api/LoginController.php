@@ -551,7 +551,17 @@ class LoginController extends Controller
                     $designation
                         ? $designation->salary_amount
                         : 0,
+
+
+                'can_deposit'    => (bool) $client->can_deposit,
+                'can_withdraw'   => (bool) $client->can_withdraw,
+                'can_investment' => (bool) $client->can_investment,
+                'can_p2p'        => (bool) $client->can_p2p,
+                'can_transfer'   => (bool) $client->can_transfer,
+                'can_account'    => (bool) $client->can_account,
             ],
+            
+ 
         ]);
     }
 

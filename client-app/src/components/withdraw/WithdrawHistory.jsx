@@ -4,6 +4,7 @@ import { useWithdraw } from "../../context/WithdrawContext";
 const WithdrawHistory = () => {
     const {
         withdraws,
+        accounts,
         loading,
         accountName,
         editWithdraw,
@@ -85,6 +86,16 @@ const WithdrawHistory = () => {
                     item.status_id
                 );
 
+
+                const account = accounts.find(
+                    (acc) => Number(acc.id) === Number(item.account_id)
+                );
+
+                const currency =
+                    account?.operator?.currency?.name?.toUpperCase() || "USD";
+
+                const currencySymbol = currency === "BDT" ? "৳" : "$";
+
                 return (
                     <div
                         className="col-12"
@@ -130,13 +141,33 @@ const WithdrawHistory = () => {
 
                                     <div className="col-md-6">
                                         <div className="text-secondary">
+                                            Payout Amount
+                                        </div>
+
+                                        <div className="fw-bold text-success fs-3">
+                                            {currencySymbol}
+                                            {Number(item.send_amount ?? 0).toLocaleString("en-US", {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2,
+                                            })}
+                                        </div>
+                                    </div>
+
+                                    <div className="col-md-6" style={{ minWidth: 0 }}>
+                                        <div className="text-secondary">
                                             Withdraw Account
                                         </div>
 
-                                        <div className="fw-semibold">
-                                            {accountName(
-                                                item.account_id
-                                            )}
+                                        <div
+                                            className="fw-semibold"
+                                            style={{
+                                                whiteSpace: "normal",
+                                                overflowWrap: "anywhere",
+                                                wordBreak: "break-word",
+                                                maxWidth: "100%",
+                                            }}
+                                        >
+                                            {accountName(item.account_id)}
                                         </div>
                                     </div>
 

@@ -15,7 +15,13 @@ class Investment extends Model
                 'inactive',
                 'created_at',
                 'updated_at',
+                'package_started_at',
                 ];
+
+
+    protected $casts = [
+        'package_started_at' => 'datetime',
+    ];
 
     public function investor()
     {
@@ -25,5 +31,7 @@ class Investment extends Model
     {
         return $this->belongsTo(DepositeCommission::class, 'investment_id');
     }
+
+ 
 }
  
