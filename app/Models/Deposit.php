@@ -14,6 +14,7 @@ class Deposit extends Model
         'deposit_doc',
         'trxid',
         'exchange_amount',
+        'remarks',
     ];
 
     protected $casts = [

@@ -11,12 +11,30 @@
                 id="navigation"
               >
 
-              <li class="nav-item">
+             <li class="nav-item">
                 <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                         <i class="nav-icon bi bi-speedometer"></i>
                         <p>Dashboard</p>
                 </a>
               </li>
+
+              {{-- Support Chat --}}
+              <li class="nav-item">
+                  <a
+                      href="{{ route('chat.index') }}"
+                      class="nav-link {{ request()->routeIs('chat.*') ? 'active' : '' }}"
+                  >
+                      <i class="nav-icon bi bi-chat-dots-fill"></i>
+
+                      <p>
+                          Support Chat
+
+                          <livewire:chat.unread-badge />
+                      </p>
+                  </a>
+              </li>
+
+
 
               <li class="nav-item {{ request()->routeIs('parameter.*') ? 'menu-open' : '' }}">
                 <a href="#" class="nav-link">
@@ -188,7 +206,22 @@
               </li>
 
 
-              <li class="nav-item {{ request()->routeIs('change-password.*') || request()->routeIs('salary-slote.*') || request()->routeIs('investment-charge.*') || request()->routeIs('deposite-commission.*') ||  request()->routeIs('rate.*') || request()->routeIs('bussiness.*') || request()->routeIs('profile.*') || request()->routeIs('generation-commission.*') || request()->routeIs('global-settings.*') ? 'menu-open' : '' }}">
+                <li class="nav-item {{
+                    request()->routeIs('change-password.*') ||
+                    request()->routeIs('salary-slote.*') ||
+                    request()->routeIs('salary-slot.*') ||
+                    request()->routeIs('investment-charge.*') ||
+                    request()->routeIs('deposite-commission.*') ||
+                    request()->routeIs('rate.*') ||
+                    request()->routeIs('bussiness.*') ||
+                    request()->routeIs('profile.*') ||
+                    request()->routeIs('generation-commission.*') ||
+                    request()->routeIs('global-settings.*') ||
+                    request()->routeIs('client-announcements.*') ||
+                    request()->routeIs('client-banners.*')
+                        ? 'menu-open'
+                        : ''
+                }}">
                 <a href="#" class="nav-link">
                   <i class="nav-icon bi bi-boxes"></i>
                   <p>
@@ -205,6 +238,58 @@
                         <p>Rate</p>
                       </a>
                   </li>
+
+
+                @can('manage-client-passwords')
+
+                  <li class="nav-item">
+
+                      <a
+                          href="{{ route('client-announcements.index') }}"
+                          class="nav-link {{
+                              request()->routeIs('client-announcements.*')
+                                  ? 'active'
+                                  : ''
+                          }}"
+                      >
+
+                          <i class="nav-icon bi bi-megaphone"></i>
+
+                          <p>
+                              Client Announcements
+                          </p>
+
+                      </a>
+
+                  </li>
+
+                  @endcan
+
+                  @can('manage-client-passwords')
+
+                  <li class="nav-item">
+
+                      <a
+                          href="{{ route('client-banners.index') }}"
+                          class="nav-link {{
+                              request()->routeIs('client-banners.*')
+                                  ? 'active'
+                                  : ''
+                          }}"
+                      >
+
+                          <i class="nav-icon bi bi-images"></i>
+
+                          <p>
+                              Client Banners
+                          </p>
+
+                      </a>
+
+                  </li>
+
+                  @endcan
+
 
 
                   <li class="nav-item">
@@ -268,6 +353,57 @@
 
                 </ul>
               </li>
+
+
+              @can('manage-client-passwords')
+
+              <li class="nav-item {{
+                  request()->routeIs('website.*')
+                      ? 'menu-open'
+                      : ''
+              }}">
+
+                  <a href="#"
+                    class="nav-link {{ request()->routeIs('website.*') ? 'active' : '' }}">
+
+                      <i class="nav-icon bi bi-globe"></i>
+
+                      <p>
+                          Website
+                          <i class="nav-arrow bi bi-chevron-right"></i>
+                      </p>
+
+                  </a>
+
+                  <ul class="nav nav-treeview">
+
+                      <li class="nav-item">
+
+                          <a
+                              href="{{ route('website.photo-gallery.index') }}"
+                              class="nav-link {{
+                                  request()->routeIs('website.photo-gallery.*')
+                                      ? 'active'
+                                      : ''
+                              }}"
+                          >
+
+                              <i class="nav-icon bi bi-images"></i>
+
+                              <p>Photo Gallery</p>
+
+                          </a>
+
+                      </li>
+
+                  </ul>
+
+              </li>
+
+              @endcan
+
+
+
 
 
               <li class="nav-item">

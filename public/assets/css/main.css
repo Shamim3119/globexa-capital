@@ -3575,3 +3575,120 @@ section,
   color: color-mix(in srgb, var(--default-color), transparent 60%);
   font-size: 14px;
 }
+
+
+
+
+
+
+/* =========================================================
+   Website Photo Gallery
+========================================================= */
+
+#photo-gallery {
+    padding: 60px 0;
+    scroll-margin-top: 80px;
+}
+
+.website-gallery-item {
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    height: 100%;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+}
+
+.website-gallery-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.website-gallery-image {
+    position: relative;
+    overflow: hidden;
+    height: 250px;
+    background: #f1f1f1;
+}
+
+.website-gallery-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.website-gallery-item:hover .website-gallery-image img {
+    transform: scale(1.08);
+}
+
+.website-gallery-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 51, 102, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.website-gallery-overlay i {
+    font-size: 38px;
+    color: #ffffff;
+}
+
+.website-gallery-item:hover .website-gallery-overlay {
+    opacity: 1;
+}
+
+.website-gallery-info {
+    padding: 20px;
+}
+
+.website-gallery-info h4 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #003366;
+    margin-bottom: 10px;
+}
+
+.website-gallery-info p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #666666;
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Tablet */
+
+@media (max-width: 991px) {
+
+    .website-gallery-image {
+        height: 220px;
+    }
+
+}
+
+/* Mobile */
+
+@media (max-width: 575px) {
+
+    #photo-gallery {
+        padding: 40px 0;
+    }
+
+    .website-gallery-image {
+        height: 230px;
+    }
+
+    .website-gallery-info {
+        padding: 15px;
+    }
+
+    .website-gallery-info h4 {
+        font-size: 17px;
+    }
+
+}

@@ -223,7 +223,7 @@
                                      ST
                                     </th>
 
-                                    <th style="text-align:center; width:160px;">
+                                    <th style="text-align:center; width:200px;">
                                         Action
                                     </th>
 
@@ -350,6 +350,24 @@
                                             >
                                                 <i class="bi bi-pencil-square"></i>
                                             </button>
+
+
+                                            {{-- Change Password Button --}}
+
+                                            @can('manage-client-passwords')
+
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-outline-warning"
+                                                    wire:click="showChangePassword({{ $client->id }})"
+                                                    wire:loading.attr="disabled"
+                                                    wire:target="showChangePassword({{ $client->id }})"
+                                                    title="Change Client Password"
+                                                >
+                                                    <i class="bi bi-key-fill"></i>
+                                                </button>
+
+                                            @endcan
 
                                             {{-- Access Button --}}
                                             <button
@@ -957,165 +975,167 @@
 
 
     {{-- =====================================================
-     CLIENT ACCESS CONTROL MODAL
-===================================================== --}}
+        CLIENT ACCESS CONTROL MODAL
+    ===================================================== --}}
 
-<div
-    wire:ignore.self
-    class="modal fade"
-    id="clientAccessModal"
-    tabindex="-1"
-    aria-labelledby="clientAccessModalLabel"
-    aria-hidden="true"
->
-    <div class="modal-dialog modal-dialog-centered">
+    <div
+        wire:ignore.self
+        class="modal fade"
+        id="clientAccessModal"
+        tabindex="-1"
+        aria-labelledby="clientAccessModalLabel"
+        aria-hidden="true"
+    >
+        <div class="modal-dialog modal-dialog-centered">
 
-        <div class="modal-content">
+            <div class="modal-content">
 
-            {{-- Header --}}
+                {{-- Header --}}
 
-            <div class="modal-header">
+                <div class="modal-header">
 
-                <h5
-                    class="modal-title"
-                    id="clientAccessModalLabel"
-                >
-                    <i class="bi bi-shield-lock me-2"></i>
-                    Client Access Control
-                </h5>
-
-                <button
-                    type="button"
-                    class="btn-close"
-                    data-bs-dismiss="modal"
-                    aria-label="Close"
-                ></button>
-
-            </div>
-
-            {{-- Body --}}
-
-            <div class="modal-body">
-
-                <div class="mb-3">
-
-                    <div class="fw-bold">
-                        {{ $accessClientName }}
-                    </div>
-
-                    <div class="text-muted small">
-                        Client ID: {{ $accessClientId }}
-                    </div>
-
-                </div>
-
-                <div class="alert alert-light border small">
-                    Enable or disable individual client operations.
-                    Changes take effect after saving.
-                </div>
-
-                @php
-                    $accessItems = [
-                        [
-                            'label' => 'Deposit',
-                            'field' => 'can_deposit',
-                        ],
-                        [
-                            'label' => 'Withdraw',
-                            'field' => 'can_withdraw',
-                        ],
-                        [
-                            'label' => 'Investment',
-                            'field' => 'can_investment',
-                        ],
-                        [
-                            'label' => 'P2P',
-                            'field' => 'can_p2p',
-                        ],
-                        [
-                            'label' => 'Transfer',
-                            'field' => 'can_transfer',
-                        ],
-                        [
-                            'label' => 'Account',
-                            'field' => 'can_account',
-                        ],
-                    ];
-                @endphp
-
-                @foreach($accessItems as $item)
-
-                    <div
-                        class="d-flex justify-content-between align-items-center border-bottom py-3"
-                        wire:key="access-{{ $item['field'] }}"
+                    <h5
+                        class="modal-title"
+                        id="clientAccessModalLabel"
                     >
+                        <i class="bi bi-shield-lock me-2"></i>
+                        Client Access Control
+                    </h5>
 
-                        <label
-                            class="fw-semibold mb-0"
-                            for="access-{{ $item['field'] }}"
-                        >
-                            {{ $item['label'] }}
-                        </label>
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"
+                    ></button>
 
-                        <div class="form-check form-switch">
+                </div>
 
-                            <input
-                                class="form-check-input"
-                                type="checkbox"
-                                role="switch"
-                                id="access-{{ $item['field'] }}"
-                                wire:model="{{ $item['field'] }}"
-                            >
+                {{-- Body --}}
 
+                <div class="modal-body">
+
+                    <div class="mb-3">
+
+                        <div class="fw-bold">
+                            {{ $accessClientName }}
+                        </div>
+
+                        <div class="text-muted small">
+                            Client ID: {{ $accessClientId }}
                         </div>
 
                     </div>
 
-                @endforeach
-
-                @error('accessClientId')
-                    <div class="text-danger small mt-2">
-                        {{ $message }}
+                    <div class="alert alert-light border small">
+                        Enable or disable individual client operations.
+                        Changes take effect after saving.
                     </div>
-                @enderror
 
-            </div>
+                    @php
+                        $accessItems = [
+                            [
+                                'label' => 'Deposit',
+                                'field' => 'can_deposit',
+                            ],
+                            [
+                                'label' => 'Withdraw',
+                                'field' => 'can_withdraw',
+                            ],
+                            [
+                                'label' => 'Investment',
+                                'field' => 'can_investment',
+                            ],
+                            [
+                                'label' => 'P2P',
+                                'field' => 'can_p2p',
+                            ],
+                            [
+                                'label' => 'Transfer',
+                                'field' => 'can_transfer',
+                            ],
+                            [
+                                'label' => 'Account',
+                                'field' => 'can_account',
+                            ],
+                        ];
+                    @endphp
 
-            {{-- Footer --}}
+                    @foreach($accessItems as $item)
 
-            <div class="modal-footer">
+                        <div
+                            class="d-flex justify-content-between align-items-center border-bottom py-3"
+                            wire:key="access-{{ $item['field'] }}"
+                        >
 
-                <button
-                    type="button"
-                    class="btn btn-secondary"
-                    data-bs-dismiss="modal"
-                >
-                    Cancel
-                </button>
+                            <label
+                                class="fw-semibold mb-0"
+                                for="access-{{ $item['field'] }}"
+                            >
+                                {{ $item['label'] }}
+                            </label>
 
-                <button
-                    type="button"
-                    class="btn btn-primary"
-                    wire:click="updateAccessControl"
-                    wire:loading.attr="disabled"
-                    wire:target="updateAccessControl"
-                >
-                    <span
-                        wire:loading.remove
+                            <div class="form-check form-switch">
+
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    role="switch"
+                                    id="access-{{ $item['field'] }}"
+                                    wire:model="{{ $item['field'] }}"
+                                >
+
+                            </div>
+
+                        </div>
+
+                    @endforeach
+
+                    @error('accessClientId')
+                        <div class="text-danger small mt-2">
+                            {{ $message }}
+                        </div>
+                    @enderror
+
+                </div>
+
+                {{-- Footer --}}
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        wire:click="updateAccessControl"
+                        wire:loading.attr="disabled"
                         wire:target="updateAccessControl"
                     >
-                        <i class="bi bi-check-circle me-1"></i>
-                        Save Access
-                    </span>
+                        <span
+                            wire:loading.remove
+                            wire:target="updateAccessControl"
+                        >
+                            <i class="bi bi-check-circle me-1"></i>
+                            Save Access
+                        </span>
 
-                    <span
-                        wire:loading
-                        wire:target="updateAccessControl"
-                    >
-                        Saving...
-                    </span>
+                        <span
+                            wire:loading
+                            wire:target="updateAccessControl"
+                        >
+                            Saving...
+                        </span>
 
-                </button>
+                    </button>
+
+                </div>
 
             </div>
 
@@ -1123,7 +1143,274 @@
 
     </div>
 
-</div>
+
+    {{-- =====================================================
+        CLIENT CHANGE PASSWORD MODAL
+    ===================================================== --}}
+
+    <div
+        wire:ignore.self
+        class="modal fade"
+        id="clientPasswordModal"
+        tabindex="-1"
+        aria-labelledby="clientPasswordModalLabel"
+        aria-hidden="true"
+    >
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                {{-- =========================================
+                    MODAL HEADER
+                ========================================= --}}
+
+                <div class="modal-header">
+
+                    <h5
+                        class="modal-title fw-bold"
+                        id="clientPasswordModalLabel"
+                    >
+
+                        <i class="bi bi-key-fill me-2 text-warning"></i>
+
+                        Change Client Password
+
+                    </h5>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"
+                    ></button>
+
+                </div>
+
+
+                {{-- =========================================
+                    MODAL BODY
+                ========================================= --}}
+
+                <div class="modal-body">
+
+                    {{-- Client Information --}}
+
+                    <div class="card border mb-3">
+
+                        <div class="card-body">
+
+                            <div class="d-flex align-items-center">
+
+                                <div class="me-3">
+
+                                    <i
+                                        class="bi bi-person-circle text-primary"
+                                        style="font-size:36px;"
+                                    ></i>
+
+                                </div>
+
+                                <div>
+
+                                    <div class="fw-bold">
+
+                                        {{ $passwordClientName }}
+
+                                    </div>
+
+                                    <div class="text-muted small">
+
+                                        Client ID:
+                                        {{ $passwordClientId }}
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    {{-- Security Notice --}}
+
+                    <div class="alert alert-warning small">
+
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+
+                        Changing this password will revoke the client's
+                        existing login tokens.
+
+                        The client must sign in again using the new password.
+
+                    </div>
+
+
+                    {{-- =====================================
+                        PASSWORD FORM
+                    ===================================== --}}
+
+                    <form
+                        id="clientPasswordForm"
+                        wire:submit.prevent="updateClientPassword"
+                    >
+
+                        {{-- New Password --}}
+
+                        <div class="mb-3">
+
+                            <label
+                                for="clientNewPassword"
+                                class="form-label fw-semibold"
+                            >
+
+                                New Password
+
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <input
+                                type="password"
+                                id="clientNewPassword"
+                                wire:model="newPassword"
+                                class="form-control
+                                    @error('newPassword') is-invalid @enderror"
+                                placeholder="Enter new password"
+                                autocomplete="new-password"
+                                minlength="8"
+                                maxlength="255"
+                                required
+                            >
+
+                            @error('newPassword')
+
+                                <div class="invalid-feedback">
+
+                                    {{ $message }}
+
+                                </div>
+
+                            @enderror
+
+                            <div class="form-text">
+
+                                Password must contain at least 8 characters.
+
+                            </div>
+
+                        </div>
+
+
+                        {{-- Confirm Password --}}
+
+                        <div class="mb-3">
+
+                            <label
+                                for="clientConfirmPassword"
+                                class="form-label fw-semibold"
+                            >
+
+                                Confirm New Password
+
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <input
+                                type="password"
+                                id="clientConfirmPassword"
+                                wire:model="newPasswordConfirmation"
+                                class="form-control
+                                    @error('newPasswordConfirmation') is-invalid @enderror"
+                                placeholder="Confirm new password"
+                                autocomplete="new-password"
+                                minlength="8"
+                                maxlength="255"
+                                required
+                            >
+
+                            @error('newPasswordConfirmation')
+
+                                <div class="invalid-feedback">
+
+                                    {{ $message }}
+
+                                </div>
+
+                            @enderror
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                {{-- =========================================
+                    MODAL FOOTER
+                ========================================= --}}
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal"
+                    >
+
+                        <i class="bi bi-x-circle me-1"></i>
+
+                        Cancel
+
+                    </button>
+
+
+                    <button
+                        type="submit"
+                        form="clientPasswordForm"
+                        class="btn btn-warning"
+                        wire:loading.attr="disabled"
+                        wire:target="updateClientPassword"
+                    >
+
+                        <span
+                            wire:loading.remove
+                            wire:target="updateClientPassword"
+                        >
+
+                            <i class="bi bi-key-fill me-1"></i>
+
+                            Change Password
+
+                        </span>
+
+
+                        <span
+                            wire:loading
+                            wire:target="updateClientPassword"
+                        >
+
+                            <span
+                                class="spinner-border spinner-border-sm me-1"
+                            ></span>
+
+                            Updating...
+
+                        </span>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
 
 <script>
     function copyText(text) {
@@ -1164,6 +1451,109 @@
             if (element) {
                 bootstrap.Modal.getInstance(element)?.hide();
             }
+        });
+
+    });
+
+</script>
+
+
+<script>
+    /*
+    |--------------------------------------------------------------------------
+    | Copy Text
+    |--------------------------------------------------------------------------
+    */
+    function copyText(text) {
+        navigator.clipboard.writeText(text)
+            .catch(error => console.error('Copy failed:', error));
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Livewire Modal Events
+    |--------------------------------------------------------------------------
+    */
+    document.addEventListener('livewire:init', () => {
+
+        /*
+        |--------------------------------------------------------------------------
+        | Verification Modal
+        |--------------------------------------------------------------------------
+        */
+
+        Livewire.on('close-verification-modal', () => {
+
+            const element = document.getElementById('ModalVerification');
+
+            if (element) {
+                bootstrap.Modal.getInstance(element)?.hide();
+            }
+
+        });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Client Access Control Modal
+        |--------------------------------------------------------------------------
+        */
+
+        Livewire.on('open-client-access-modal', () => {
+
+            const element = document.getElementById('clientAccessModal');
+
+            if (!element) {
+                console.error('Client Access Modal not found');
+                return;
+            }
+
+            bootstrap.Modal.getOrCreateInstance(element).show();
+
+        });
+
+
+        Livewire.on('close-client-access-modal', () => {
+
+            const element = document.getElementById('clientAccessModal');
+
+            if (element) {
+                bootstrap.Modal.getInstance(element)?.hide();
+            }
+
+        });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Client Change Password Modal
+        |--------------------------------------------------------------------------
+        */
+
+        Livewire.on('open-client-password-modal', () => {
+
+            console.log('Password Modal Open Event Received');
+
+            const element = document.getElementById('clientPasswordModal');
+
+            if (!element) {
+                console.error('Client Password Modal not found');
+                return;
+            }
+
+            bootstrap.Modal.getOrCreateInstance(element).show();
+
+        });
+
+
+        Livewire.on('close-client-password-modal', () => {
+
+            const element = document.getElementById('clientPasswordModal');
+
+            if (element) {
+                bootstrap.Modal.getInstance(element)?.hide();
+            }
+
         });
 
     });

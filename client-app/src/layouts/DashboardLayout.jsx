@@ -5,9 +5,10 @@ import Header from "../components/Header";
 
 import { useSidebar } from "../context/SidebarContext";
 
+// Globexa Support Chat
+import SupportChat from "../components/chat/SupportChat";
 
-export default function DashboardLayout(){
-
+export default function DashboardLayout() {
 
     const {
         collapsed,
@@ -15,50 +16,45 @@ export default function DashboardLayout(){
         closeMobileSidebar
     } = useSidebar();
 
-
-
     return (
+        <div
+            className={
+                collapsed
+                    ? "page sidebar-collapsed"
+                    : "page"
+            }
+        >
 
-    <div
-        className={
-            collapsed
-            ?
-            "page sidebar-collapsed"
-            :
-            "page"
-        }
-    >
+            <Sidebar />
 
-        <Sidebar />
+            {
+                mobileOpen && (
+                    <div
+                        className="sidebar-overlay"
+                        onClick={closeMobileSidebar}
+                    ></div>
+                )
+            }
 
+            <div className="page-wrapper">
 
-        {
-            mobileOpen &&
-            <div
-                className="sidebar-overlay"
-                onClick={closeMobileSidebar}
-            ></div>
-        }
+                <Header />
 
+                <div className="page-body">
 
-        <div className="page-wrapper">
+                    <div className="container-xl">
 
-            <Header />
+                        <Outlet />
 
-            <div className="page-body">
-
-                <div className="container-xl">
-
-                    <Outlet />
+                    </div>
 
                 </div>
 
             </div>
 
+            {/* Globexa Capital Client Support Chat */}
+            <SupportChat />
+
         </div>
-
-    </div>
-
     );
-
 }

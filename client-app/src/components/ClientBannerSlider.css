@@ -1,0 +1,238 @@
+/* =========================================================
+   Globexa Capital - Client Dashboard Banner Slider
+========================================================= */
+
+.dashboard-banner-section {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Main Slider */
+
+.client-banner-slider {
+    position: relative;
+    width: 100%;
+    height: 260px;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 0;
+    background: #101827;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+/* Slide */
+
+.client-banner-slide {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.client-banner-slide.clickable {
+    cursor: pointer;
+}
+
+/* Banner Image */
+
+.client-banner-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Image Overlay */
+
+.client-banner-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+
+    display: flex;
+    align-items: flex-end;
+
+    background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.75),
+        rgba(0, 0, 0, 0.05)
+    );
+
+    pointer-events: none;
+}
+
+/* Banner Content */
+
+.client-banner-content {
+    width: 100%;
+    padding: 25px 55px;
+    color: #ffffff;
+}
+
+.client-banner-content h3 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.client-banner-content p {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #e5e7eb;
+    margin-bottom: 8px;
+}
+
+.client-banner-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Navigation Buttons */
+
+.client-banner-prev,
+.client-banner-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+
+    width: 34px;
+    height: 34px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+}
+
+.client-banner-prev {
+    left: 10px;
+}
+
+.client-banner-next {
+    right: 10px;
+}
+
+.client-banner-prev:hover,
+.client-banner-next:hover {
+    background: rgba(0, 0, 0, 0.75);
+}
+
+/* Pagination Dots */
+
+.client-banner-dots {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    z-index: 3;
+}
+
+.client-banner-dots button {
+    width: 8px;
+    height: 8px;
+
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+}
+
+.client-banner-dots button.active {
+    width: 20px;
+    background: #ffffff;
+    border-radius: 6px;
+}
+
+/* ============================================
+   Tablet
+============================================ */
+
+@media (max-width: 991px) {
+
+    .client-banner-slider {
+        height: 220px;
+    }
+
+    .client-banner-content {
+        padding: 20px 50px;
+    }
+
+    .client-banner-content h3 {
+        font-size: 20px;
+    }
+
+    .client-banner-content p {
+        font-size: 13px;
+    }
+
+}
+
+/* ============================================
+   Mobile
+============================================ */
+
+@media (max-width: 576px) {
+
+    .client-banner-slider {
+        height: 180px;
+        border-radius: 8px;
+    }
+
+    .client-banner-content {
+        padding: 15px 42px 24px;
+    }
+
+    .client-banner-content h3 {
+        font-size: 17px;
+        margin-bottom: 4px;
+    }
+
+    .client-banner-content p {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .client-banner-link {
+        font-size: 11px;
+    }
+
+    .client-banner-prev,
+    .client-banner-next {
+        width: 28px;
+        height: 28px;
+    }
+
+    .client-banner-prev {
+        left: 6px;
+    }
+
+    .client-banner-next {
+        right: 6px;
+    }
+
+    .client-banner-dots {
+        bottom: 8px;
+    }
+
+}

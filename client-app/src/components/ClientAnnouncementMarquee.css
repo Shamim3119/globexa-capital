@@ -1,0 +1,50 @@
+.client-announcement-marquee {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 38px;
+    padding: 0 10px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    background: #003366;
+    color: #ffffff;
+    overflow: hidden;
+}
+
+.client-announcement-icon {
+    flex-shrink: 0;
+    margin-right: 10px;
+    font-size: 17px;
+}
+
+.client-announcement-viewport {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.client-announcement-text {
+    display: inline-block;
+    white-space: nowrap;
+    padding-left: 100%;
+    animation: clientAnnouncementScroll 15s linear infinite;
+    will-change: transform;
+}
+
+@keyframes clientAnnouncementScroll {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .client-announcement-text {
+        animation: none;
+        padding-left: 0;
+        white-space: normal;
+    }
+}

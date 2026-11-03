@@ -17,11 +17,16 @@ import QuickActions from "../../components/dashboard/QuickActions";
 import DashboardStatCard from "../../components/dashboard/DashboardStatCard";
 import TotalBalanceCard from "../../components/dashboard/TotalBalanceCard";
 
+// Client Banner Slider
+import ClientBannerSlider from "../../components/ClientBannerSlider";
+
 import { useDashboard } from "../../context/DashboardContext";
 
 import Loader from "../../components/Loader";
+import ClientAnnouncementMarquee from "../../components/ClientAnnouncementMarquee";
 
 export default function Dashboard() {
+
     const { user } = useAuth();
 
     const {
@@ -38,14 +43,31 @@ export default function Dashboard() {
 
     return (
         <>
- 
-            {/* Header - Quick Links Left / Refresh Right */}
+
+            {/* =========================================
+                Client Banner Slider
+            ========================================= */}
+
+            <div className="dashboard-banner-section mb-3">
+
+                <ClientBannerSlider />
+
+            </div>
+
+            <ClientAnnouncementMarquee />
+
+            {/* =========================================
+                Header - Quick Links / Refresh
+            ========================================= */}
+
             <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
 
                 {/* Left - E-Commerce and Forex Live MT5 */}
+
                 <div className="d-flex align-items-center gap-2">
 
                     {/* E-Commerce */}
+
                     <a
                         href="https://shop.globexacapital.com"
                         target="_blank"
@@ -68,7 +90,9 @@ export default function Dashboard() {
                         <IconExternalLink size={12} />
                     </a>
 
+
                     {/* Forex Live MT5 */}
+
                     <button
                         type="button"
                         className="btn d-inline-flex align-items-center justify-content-center gap-1"
@@ -86,12 +110,15 @@ export default function Dashboard() {
                         }
                     >
                         <IconChartLine size={17} />
+
                         <span>Forex Live MT5</span>
                     </button>
 
                 </div>
 
+
                 {/* Right - Refresh */}
+
                 <button
                     type="button"
                     className="btn btn-outline-primary d-inline-flex align-items-center flex-shrink-0"
@@ -100,7 +127,11 @@ export default function Dashboard() {
                 >
                     <IconRefresh
                         size={18}
-                        className={refreshing ? "dashboard-refresh-spin" : ""}
+                        className={
+                            refreshing
+                                ? "dashboard-refresh-spin"
+                                : ""
+                        }
                     />
 
                     <span className="ms-2 d-none d-sm-inline">
@@ -110,15 +141,26 @@ export default function Dashboard() {
 
             </div>
 
-            {/* Error */}
+
+            {/* =========================================
+                Error
+            ========================================= */}
+
             {error && (
+
                 <div
                     className="alert alert-danger d-flex align-items-center justify-content-between"
                     role="alert"
                 >
+
                     <div>
+
                         <strong>Dashboard Error</strong>
-                        <div className="small mt-1">{error}</div>
+
+                        <div className="small mt-1">
+                            {error}
+                        </div>
+
                     </div>
 
                     <button
@@ -128,14 +170,25 @@ export default function Dashboard() {
                     >
                         Try Again
                     </button>
+
                 </div>
+
             )}
 
-            {/* Welcome */}
+
+            {/* =========================================
+                Welcome Card
+            ========================================= */}
+
             <WelcomeCard user={user} />
 
-            {/* Balances */}
+
+            {/* =========================================
+                Balances
+            ========================================= */}
+
             <div className="row mt-3">
+
                 <BalanceCard
                     title="Deposit Balance"
                     value={user?.deposit_balance}
@@ -156,10 +209,16 @@ export default function Dashboard() {
                     icon={IconCoin}
                     color="yellow"
                 />
+
             </div>
 
-            {/* Statistics */}
+
+            {/* =========================================
+                Statistics
+            ========================================= */}
+
             <div className="row g-3 mt-1">
+
                 <DashboardStatCard
                     title="Deposit"
                     today={dashboard?.deposit?.today}
@@ -191,20 +250,38 @@ export default function Dashboard() {
                     icon={IconArrowDownCircle}
                     className="stat-withdraw"
                 />
+
             </div>
 
-            {/* Grand Totals Component */}
+
+            {/* =========================================
+                Grand Totals
+            ========================================= */}
+
             <TotalBalanceCard totals={dashboard?.totals} />
 
-            {/* Team */}
+
+            {/* =========================================
+                Team
+            ========================================= */}
+
             <div className="mt-3">
+
                 <TeamCard user={user} />
+
             </div>
 
-            {/* Quick Actions */}
+
+            {/* =========================================
+                Quick Actions
+            ========================================= */}
+
             <div className="mt-3">
+
                 <QuickActions />
+
             </div>
+
         </>
     );
 }

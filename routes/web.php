@@ -42,15 +42,26 @@ use App\Livewire\Settings\SalarySlotCrud;
 
 use App\Livewire\Deposit\DepositCrud;
 use App\Livewire\Withdraw\WithdrawCrud;
-
-
-
+use App\Livewire\Settings\ClientAnnouncementsCrud;
+use App\Livewire\Settings\ClientBannersCrud;
+use App\Livewire\Website\PhotoGalleryCrud;
+use App\Livewire\Chat\ChatInbox;
 
  
 
 Route::get('/', function () {
-    return view('home');
-});
+
+    $galleryPhotos = \App\Models\PhotoGallery::query()
+        ->active()
+        ->orderBy('sort_order', 'asc')
+        ->orderBy('id', 'desc')
+        ->get();
+
+    return view('home', [
+        'galleryPhotos' => $galleryPhotos,
+    ]);
+
+})->name('home');
 
 
 
@@ -102,7 +113,29 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/salary', IncomeSalaryCrud::class)->name('salary.index');
     Route::get('/ib', IncomeIBCrud::class)->name('ib.index');
 
- 
+    Route::get(
+        '/client-announcements',
+        ClientAnnouncementsCrud::class
+    )
+    ->middleware('can:manage-client-passwords')
+    ->name('client-announcements.index');
+
+
+    Route::get(
+        '/client-banners',
+        ClientBannersCrud::class
+    )
+    ->middleware('can:manage-client-passwords')
+    ->name('client-banners.index');
+
+
+    Route::get(
+        '/admin/website/photo-gallery',
+        PhotoGalleryCrud::class
+    )
+    ->middleware('can:manage-client-passwords')
+    ->name('website.photo-gallery.index');
+    
    // Route::get('/parameter', ParameterCrud::class)->name('parameter.index');
 
     Route::get('/rank-client-hero', RankClientHero::class)
@@ -115,5 +148,23 @@ Route::middleware(['auth'])->group(function () {
         return redirect('/');
     })->name('logout');
     
+
+    Route::get('/chat', ChatInbox::class)
+    ->name('chat.index');
+
+
+    Route::post('/admin/chat/heartbeat', function () {
+        $user = \Illuminate\Support\Facades\Auth::user();
+
+        abort_unless($user && (int) $user->is_admin === 1, 403);
+
+        $user->forceFill([
+            'last_seen_at' => now(),
+        ])->save();
+
+        return response()->json([
+            'success' => true,
+        ]);
+    })->middleware('auth')->name('admin.chat.heartbeat');
 
 }); 

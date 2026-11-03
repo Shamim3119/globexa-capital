@@ -97,16 +97,39 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
         <h1 class="sitename">Globexa Capital Ltd</h1>
       </a>
 
-      <nav id="navmenu" class="navmenu">
-        <ul>
-          <li><a href="#hero" class="active">Home</a></li>
-          <li><a href="#about">About</a></li>
-          <li><a href="#services">Services</a></li>
-          <li><a href="#pricing">Values</a></li>
-          <li><a href="#contact">Contact</a></li>
-        </ul>
-        <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
-      </nav>
+        <nav id="navmenu" class="navmenu">
+
+            <ul>
+
+                <li>
+                    <a href="#hero" class="active">Home</a>
+                </li>
+
+                <li>
+                    <a href="#about">About</a>
+                </li>
+
+                <li>
+                    <a href="#services">Services</a>
+                </li>
+
+                <li>
+                    <a href="#pricing">Values</a>
+                </li>
+
+                <li>
+                    <a href="#photo-gallery">Photo Gallery</a>
+                </li>
+
+                <li>
+                    <a href="#contact">Contact</a>
+                </li>
+
+            </ul>
+
+            <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+
+        </nav>
 
       <a id="login-btn" class="btn-getstarted" href="https://client.globexacapital.com">Login</a>
       <a id="registration-btn" class="btn-getstarted" href="#registration">Registration</a>
@@ -457,6 +480,118 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
     </section><!-- /Pricing Section -->
 
 
+    <!-- =======================================================
+     Photo Gallery Section
+    ======================================================== -->
+
+    <section id="photo-gallery" class="gallery section light-background">
+
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+
+            <h2>Photo Gallery</h2>
+
+            <p>
+                Explore our latest activities, events and memorable moments.
+            </p>
+
+        </div>
+
+        <div class="container">
+
+            <div class="row gy-4">
+
+                @forelse($galleryPhotos as $photo)
+
+                    <div
+                        class="col-lg-4 col-md-6"
+                        data-aos="fade-up"
+                        data-aos-delay="{{ ($loop->index % 3) * 100 }}"
+                    >
+
+                        <div class="website-gallery-item">
+
+                            <a
+                                href="{{ asset('storage/' . ltrim($photo->image, '/')) }}"
+                                class="glightbox"
+                                data-gallery="globexa-gallery"
+                                data-title="{{ $photo->title }}"
+                                data-description="{{ $photo->description ?? '' }}"
+                            >
+
+                                <div class="website-gallery-image">
+
+                                    <img
+                                        src="{{ asset('storage/' . ltrim($photo->image, '/')) }}"
+                                        alt="{{ $photo->title }}"
+                                        class="img-fluid"
+                                        loading="lazy"
+                                    >
+
+                                    <div class="website-gallery-overlay">
+
+                                        <i class="bi bi-zoom-in"></i>
+
+                                    </div>
+
+                                </div>
+
+                            </a>
+
+                            <div class="website-gallery-info">
+
+                                <h4>
+                                    {{ $photo->title }}
+                                </h4>
+
+                                @if(!empty($photo->description))
+
+                                    <p>
+                                        {{ $photo->description }}
+                                    </p>
+
+                                @endif
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                @empty
+
+                    <div class="col-12">
+
+                        <div class="text-center py-5">
+
+                            <i
+                                class="bi bi-images"
+                                style="font-size:50px;color:#6c757d;"
+                            ></i>
+
+                            <h4 class="mt-3">
+                                No Photos Available
+                            </h4>
+
+                            <p class="text-muted">
+                                Our photo gallery will be updated soon.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                @endforelse
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- End Photo Gallery Section -->
+
+
     <!-- Contact Section -->
     <section id="contact" class="contact section">
 
@@ -494,8 +629,10 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
               <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="400">
                 <i class="bi bi-envelope flex-shrink-0"></i>
                 <div>
+                    <!--
                   <h3>Email Us</h3>
                   <p>globexacapital@gmail.com</p>
+-->
                 </div>
               </div><!-- End Info Item -->
 
@@ -612,6 +749,13 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
             <li><i class="bi bi-chevron-right"></i> <a href="#">About us</a></li>
             <li><i class="bi bi-chevron-right"></i> <a href="#">Services</a></li>
             <li><i class="bi bi-chevron-right"></i> <a href="#">Values</a></li>
+            <li>
+                <i class="bi bi-chevron-right"></i>
+
+                <a href="#photo-gallery">
+                    Photo Gallery
+                </a>
+            </li>
           </ul>
         </div>
 
@@ -1221,6 +1365,24 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
         }
     }
 }
+</script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    if (typeof GLightbox !== 'undefined') {
+
+        GLightbox({
+            selector: '.glightbox',
+            touchNavigation: true,
+            loop: true,
+            autoplayVideos: false
+        });
+
+    }
+
+});
 </script>
 </body>
 

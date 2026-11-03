@@ -16,16 +16,22 @@ import ReferralCard from "./ReferralCard";
 import ExchangeRates from "./ExchangeRates";
 import AccountOverview from "./AccountOverview";
 import PageHeader from "./PageHeader";
+import ChangePasswordModal from "./ChangePasswordModal";
 
 export default function Profile() {
 
-    const { user, login } = useAuth();
+    const { user, login, logout } = useAuth();
+
     const { showToast } = useToast();
 
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
 
     const [editOpen, setEditOpen] = useState(false);
+
+    const [passwordOpen, setPasswordOpen] = useState(false);
+
+    const [passwordSaving, setPasswordSaving] = useState(false);
 
     const [form, setForm] = useState({
         name: "",
@@ -39,6 +45,138 @@ export default function Profile() {
 
     const [saving, setSaving] = useState(false);
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Logout After Password Change
+    |--------------------------------------------------------------------------
+    */
+
+    /*
+    |--------------------------------------------------------------------------
+    | Logout After Password Change
+    |--------------------------------------------------------------------------
+    */
+
+    const handlePasswordLogout = async () => {
+
+        try {
+
+            await logout();
+
+        } catch (error) {
+
+            console.error(
+                "Password Logout Error:",
+                error
+            );
+
+        } finally {
+
+            // Redirect to actual Login Page
+            window.location.replace("/");
+
+        }
+
+    };
+
+    /*
+    |--------------------------------------------------------------------------
+    | Change Password
+    |--------------------------------------------------------------------------
+    */
+
+    const handleChangePassword = async (form) => {
+
+        try {
+
+            setPasswordSaving(true);
+
+            const response = await api.post(
+                "/change-password",
+                {
+                    current_password: form.current_password,
+                    password: form.password,
+                    password_confirmation:
+                        form.password_confirmation,
+                },
+                {
+                    headers: {
+                        Accept: "application/json",
+                    },
+                }
+            );
+
+            const res = response.data;
+
+            if (res.success) {
+
+                setPasswordOpen(false);
+
+                showToast(
+                    res.message ||
+                    "Password changed successfully. Please login again.",
+                    "success"
+                );
+
+                // Allow the success message to be displayed
+                // before the login redirect.
+
+                window.setTimeout(() => {
+
+                    handlePasswordLogout();
+
+                }, 1500);
+
+            } else {
+
+                showToast(
+                    res.message ||
+                    "Failed to change password.",
+                    "danger"
+                );
+
+            }
+
+        } catch (error) {
+
+            console.error(
+                "Change Password Error:",
+                error
+            );
+
+            const errors =
+                error?.response?.data?.errors;
+
+            if (errors) {
+
+                const firstError =
+                    Object.values(errors)
+                        .flat()[0];
+
+                showToast(
+                    firstError ||
+                    "Validation failed.",
+                    "danger"
+                );
+
+            } else {
+
+                showToast(
+                    error?.response?.data?.message ||
+                    "Failed to change password.",
+                    "danger"
+                );
+
+            }
+
+        } finally {
+
+            setPasswordSaving(false);
+
+        }
+
+    };
 
     /*
     |--------------------------------------------------------------------------
@@ -403,7 +541,18 @@ export default function Profile() {
                 user={user}
                 profile={profile}
                 onEdit={handleEdit}
+                onEditPassword={() => setPasswordOpen(true)}
             />
+
+
+            {/* Change Password Modal */}
+
+                <ChangePasswordModal
+                    open={passwordOpen}
+                    onClose={() => setPasswordOpen(false)}
+                    onSubmit={handleChangePassword}
+                    saving={passwordSaving}
+                />
 
 
             <ProfileStats

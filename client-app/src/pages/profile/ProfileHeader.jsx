@@ -4,12 +4,14 @@ import {
     IconCalendar,
     IconEdit,
     IconCircleCheck,
+    IconLock,
 } from "@tabler/icons-react";
 
 export default function ProfileHeader({
     user,
     profile,
     onEdit,
+    onEditPassword,
 }) {
 
     const joinDate = profile?.created_at
@@ -139,22 +141,37 @@ export default function ProfileHeader({
 
                     {/* Right Side */}
 
-                    <div className="col-lg-3 text-lg-end mt-4 mt-lg-0">
+                    <div className="col-lg-3 mt-4 mt-lg-0">
 
-                        <button
-                            type="button"
-                            className="btn btn-primary"
-                            onClick={onEdit}
-                        >
+                        <div className="d-flex flex-column gap-2">
 
-                            <IconEdit
-                                size={18}
-                                className="me-2"
-                            />
+                            <button
+                                type="button"
+                                className="btn btn-primary w-100"
+                                onClick={onEdit}
+                            >
+                                <IconEdit
+                                    size={18}
+                                    className="me-2"
+                                />
 
-                            Edit Profile
+                                Edit Profile
+                            </button>
 
-                        </button>
+                            <button
+                                type="button"
+                                className="btn btn-outline-primary w-100"
+                                onClick={onEditPassword}
+                            >
+                                <IconLock
+                                    size={18}
+                                    className="me-2"
+                                />
+
+                                Edit Password
+                            </button>
+
+                        </div>
 
                     </div>
 

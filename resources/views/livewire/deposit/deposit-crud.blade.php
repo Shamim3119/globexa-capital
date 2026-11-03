@@ -630,6 +630,21 @@
 
                     </select>
 
+                    <div class="mt-3">
+                        <label for="depositStatusRemarks" class="form-label">Remarks (optional)</label>
+                        <input
+                            type="text"
+                            id="depositStatusRemarks"
+                            wire:model="selectedRemarks"
+                            class="form-control @error('selectedRemarks') is-invalid @enderror"
+                            maxlength="1000"
+                            placeholder="Enter remarks"
+                        >
+                        @error('selectedRemarks')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
                 </div>
 
                 <div class="modal-footer">

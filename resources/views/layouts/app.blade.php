@@ -77,6 +77,37 @@
   </head>
 
   <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+
+
+
+    <button
+        type="button"
+        id="globexa-enable-sound"
+        class="btn btn-warning btn-sm"
+        style="
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 99999;
+        "
+    >
+        🔔 Enable Chat Sound
+    </button>
+
+
+    <button
+        type="button"
+        id="globexa-test-notification"
+        class="btn btn-primary btn-sm"
+        style="
+            position: fixed;
+            bottom: 60px;
+            right: 20px;
+            z-index: 99999;
+        "
+    >
+        🔔 Test Desktop Notification
+    </button>
     <!--begin::App Wrapper-->
     <div class="app-wrapper">
       <!--begin::Header-->
@@ -432,6 +463,276 @@
 
 <script src="{{ asset('js/script.js') }}"></script>
 
+<script>
+(function () {
+    if (window.globexaChatNotificationInitialized) return;
+
+    window.globexaChatNotificationInitialized = true;
+
+    const messageStorageKey = 'globexa-chat-last-notified-id';
+    const soundStorageKey = 'globexa-chat-sound-enabled';
+
+    const soundButton = document.getElementById('globexa-enable-sound');
+
+    let audioContext = null;
+    let audioEnabled = false;
+
+    // Preserve previous sound preference.
+    let soundPreference =
+        localStorage.getItem(soundStorageKey) === 'true';
+
+    function updateSoundButton() {
+        if (!soundButton) return;
+
+        soundButton.classList.remove(
+            'btn-warning',
+            'btn-success',
+            'btn-secondary'
+        );
+
+        if (!soundPreference) {
+            soundButton.textContent = '🔕 Chat Sound OFF';
+            soundButton.classList.add('btn-secondary');
+            return;
+        }
+
+        if (audioEnabled && audioContext?.state === 'running') {
+            soundButton.textContent = '🔔 Chat Sound ON';
+            soundButton.classList.add('btn-success');
+        } else {
+            soundButton.textContent = '🔔 Click to Activate Sound';
+            soundButton.classList.add('btn-warning');
+        }
+    }
+
+    function getLatestMessageId() {
+        const element = document.getElementById(
+            'globexa-chat-notification'
+        );
+
+        return Number(element?.dataset.latestMessageId || 0);
+    }
+
+    async function enableAudio(playConfirmation = false) {
+        if (!soundPreference) return;
+
+        try {
+            const AudioContextClass =
+                window.AudioContext ||
+                window.webkitAudioContext;
+
+            if (!AudioContextClass) {
+                console.warn('Web Audio API is not supported');
+                return;
+            }
+
+            if (!audioContext) {
+                audioContext = new AudioContextClass();
+            }
+
+            await audioContext.resume();
+
+            audioEnabled = audioContext.state === 'running';
+
+            updateSoundButton();
+
+            console.log(
+                'Globexa Chat Audio:',
+                audioContext.state
+            );
+
+            if (audioEnabled && playConfirmation) {
+                playSound();
+            }
+
+        } catch (error) {
+            console.error('Globexa Audio Error:', error);
+        }
+    }
+
+    function playSound() {
+        if (!soundPreference) return;
+
+        if (!audioEnabled || !audioContext) return;
+
+        if (audioContext.state !== 'running') {
+            console.warn('Chat Audio is not running');
+            return;
+        }
+
+        try {
+            const now = audioContext.currentTime;
+
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            oscillator.type = 'sine';
+
+            oscillator.frequency.setValueAtTime(880, now);
+
+            gain.gain.setValueAtTime(0.15, now);
+
+            gain.gain.exponentialRampToValueAtTime(
+                0.001,
+                now + 0.35
+            );
+
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+
+            oscillator.start(now);
+            oscillator.stop(now + 0.35);
+
+            console.log('Globexa Chat Notification Sound Played');
+
+        } catch (error) {
+            console.error('Chat Sound Error:', error);
+        }
+    }
+
+    async function toggleSound(event) {
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+
+        // Case 1:
+        // Preference ON, but audio not activated on this page.
+        // Yellow button -> Green button.
+        // Do NOT turn sound OFF.
+        if (
+            soundPreference &&
+            (!audioEnabled || audioContext?.state !== 'running')
+        ) {
+            await enableAudio(true);
+            return;
+        }
+
+        // Case 2:
+        // Sound is currently ON.
+        // Green button -> Gray button.
+        if (soundPreference) {
+            soundPreference = false;
+
+            localStorage.setItem(soundStorageKey, 'false');
+
+            audioEnabled = false;
+
+            if (audioContext && audioContext.state === 'running') {
+                await audioContext.suspend();
+            }
+
+            updateSoundButton();
+
+            console.log('Globexa Chat Sound: OFF');
+            return;
+        }
+
+        // Case 3:
+        // Sound is currently OFF.
+        // Gray button -> Green button.
+        soundPreference = true;
+
+        localStorage.setItem(soundStorageKey, 'true');
+
+        await enableAudio(true);
+
+        console.log('Globexa Chat Sound: ON');
+    }
+
+    function checkMessages() {
+        const element = document.getElementById(
+            'globexa-chat-notification'
+        );
+
+        if (!element) return;
+
+        const latestId = Number(
+            element.dataset.latestMessageId || 0
+        );
+
+        if (!latestId) return;
+
+        const storedId = Number(
+            localStorage.getItem(messageStorageKey) || 0
+        );
+
+        if (!storedId) {
+            localStorage.setItem(
+                messageStorageKey,
+                String(latestId)
+            );
+            return;
+        }
+
+        if (latestId > storedId) {
+            localStorage.setItem(
+                messageStorageKey,
+                String(latestId)
+            );
+
+            console.log('Globexa New Chat Message:', latestId);
+
+            // Existing notification sound
+            playSound();
+
+            // New desktop notification event
+            window.dispatchEvent(
+                new CustomEvent('globexa:new-client-message', {
+                    detail: {
+                        messageId: latestId,
+                        clientName:
+                            element.dataset.clientName || 'Client',
+                        message:
+                            element.dataset.messagePreview || 'New message',
+                        conversationId: Number(
+                            element.dataset.conversationId || 0
+                        )
+                    }
+                })
+            );
+        }
+    }
+
+    // Sound ON/OFF button.
+    if (soundButton) {
+        soundButton.addEventListener('click', toggleSound);
+    }
+
+    // Automatically unlock audio after the first user interaction
+    // when the saved preference is ON.
+    function unlockAudio(event) {
+        if (!soundPreference) return;
+
+        // The sound button has its own handler.
+        if (event.target.closest('#globexa-enable-sound')) {
+            return;
+        }
+
+        if (audioEnabled && audioContext?.state === 'running') {
+            return;
+        }
+
+        enableAudio(false);
+    }
+
+    // Unlock on normal page interaction.
+    document.addEventListener('pointerdown', unlockAudio, {
+        capture: true
+    });
+
+    document.addEventListener('keydown', unlockAudio, {
+        capture: true
+    });
+    // Detect new messages.
+    setInterval(checkMessages, 1000);
+
+    updateSoundButton();
+    checkMessages();
+
+    console.log('Globexa Chat Notification System Initialized');
+})();
+</script>
 
 
 <!-- Alpine -->
@@ -439,6 +740,13 @@
 <script src="//unpkg.com/alpinejs" defer></script>
 -->
     <script>
+
+
+
+
+
+
+
       // NOTICE!! DO NOT USE ANY OF THIS JAVASCRIPT
       // IT'S ALL JUST JUNK FOR DEMO
       // ++++++++++++++++++++++++++++++++++++++++++
@@ -483,11 +791,16 @@
         },
       };
 
-      const visitors_chart = new ApexCharts(
-        document.querySelector('#visitors-chart'),
-        visitors_chart_options,
-      );
-      visitors_chart.render();
+      const visitorsChartElement = document.querySelector('#visitors-chart');
+
+      if (visitorsChartElement && typeof ApexCharts !== 'undefined') {
+          const visitors_chart = new ApexCharts(
+              visitorsChartElement,
+              visitors_chart_options
+          );
+
+          visitors_chart.render();
+      }
 
       const sales_chart_options = {
         series: [
@@ -542,15 +855,233 @@
         },
       };
 
-      const sales_chart = new ApexCharts(
-        document.querySelector('#sales-chart'),
-        sales_chart_options,
-      );
-      sales_chart.render();
+      const salesChartElement = document.querySelector('#sales-chart');
+
+      if (salesChartElement && typeof ApexCharts !== 'undefined') {
+          const sales_chart = new ApexCharts(
+              salesChartElement,
+              sales_chart_options
+          );
+
+          sales_chart.render();
+      }
     </script>
 
 
     <!--end::Script-->
+
+    <!-- Desktop Notification: load after the button exists -->
+  <script>
+  (function () {
+
+      if (window.globexaDesktopNotificationInitialized) return;
+
+      window.globexaDesktopNotificationInitialized = true;
+
+      const testButton = document.getElementById(
+          'globexa-test-notification'
+      );
+
+      if (!('Notification' in window)) {
+          console.warn('Desktop Notifications not supported');
+          return;
+      }
+
+      console.log(
+          'Globexa Notification Permission:',
+          Notification.permission
+      );
+
+      function showTestNotification() {
+
+          try {
+
+              const notification = new Notification(
+                  'Globexa Capital Live Chat',
+                  {
+                      body: 'Test notification from Globexa Capital Admin Panel',
+                      icon: '/favicon.ico',
+                      tag: 'globexa-test-notification'
+                  }
+              );
+
+              notification.onclick = function () {
+                  window.focus();
+                  notification.close();
+              };
+
+              console.log('Globexa Test Notification Created');
+
+          } catch (error) {
+              console.error('Notification Error:', error);
+          }
+      }
+
+      if (testButton) {
+
+          testButton.addEventListener('click', function () {
+
+              console.log('Notification Button Clicked');
+
+              const permission = Notification.permission;
+
+              if (permission === 'granted') {
+                  showTestNotification();
+                  return;
+              }
+
+              if (permission === 'denied') {
+                  alert(
+                      'Notification permission is blocked. Please enable it from Firefox Site Permissions.'
+                  );
+                  return;
+              }
+
+              // Request permission directly inside user click event.
+              Notification.requestPermission().then(function (result) {
+
+                  console.log(
+                      'Notification Permission Result:',
+                      result
+                  );
+
+                  if (result === 'granted') {
+                      showTestNotification();
+                  } else {
+                      console.warn('Notification Permission Not Granted');
+                  }
+
+              });
+
+          });
+      }
+
+
+      // Automatic desktop notification for new client messages
+      window.addEventListener(
+          'globexa:new-client-message',
+          function (event) {
+
+              if (Notification.permission !== 'granted') {
+                  return;
+              }
+
+              const data = event.detail;
+
+              try {
+                  const notification = new Notification(
+                      'New Message - ' + data.clientName,
+                      {
+                          body: data.message,
+                          icon: '/favicon.ico',
+                          tag: 'globexa-client-message-' + data.messageId
+                      }
+                  );
+
+                  notification.onclick = function () {
+                      window.focus();
+
+                      if (data.conversationId > 0) {
+                          window.location.href =
+                              '/chat?conversation=' +
+                              encodeURIComponent(data.conversationId);
+                      } else {
+                          window.location.href = '/chat';
+                      }
+
+                      notification.close();
+                  };
+
+                  console.log(
+                      'Globexa Desktop Notification Created:',
+                      data.messageId
+                  );
+
+              } catch (error) {
+                  console.error(
+                      'Globexa Desktop Notification Error:',
+                      error
+                  );
+              }
+          }
+      );
+
+      console.log('Globexa Desktop Notification System Initialized');
+
+  })();
+  </script>
+
+
+
+  <script>
+    (function () {
+        'use strict';
+
+        if (window.globexaAdminHeartbeatInitialized) return;
+        window.globexaAdminHeartbeatInitialized = true;
+
+        const heartbeatUrl = @json(route('admin.chat.heartbeat'));
+        const csrfToken = @json(csrf_token());
+
+        const HEARTBEAT_INTERVAL = 30000; // 30 seconds
+
+        let heartbeatInProgress = false;
+
+        async function sendHeartbeat() {
+            if (heartbeatInProgress) return;
+
+            // Do not report activity while the browser tab is hidden.
+           // if (document.visibilityState !== 'visible') return;
+
+            heartbeatInProgress = true;
+
+            try {
+                const response = await fetch(heartbeatUrl, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    console.warn(
+                        'Globexa Admin Heartbeat Failed:',
+                        response.status
+                    );
+                    return;
+                }
+
+                console.log('Globexa Admin Heartbeat: OK');
+
+            } catch (error) {
+                console.error(
+                    'Globexa Admin Heartbeat Error:',
+                    error
+                );
+            } finally {
+                heartbeatInProgress = false;
+            }
+        }
+
+        // Send immediately when the admin page opens.
+        sendHeartbeat();
+
+        // Repeat every 30 seconds.
+        setInterval(sendHeartbeat, HEARTBEAT_INTERVAL);
+
+        // Send when admin returns to the browser tab.
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') {
+                sendHeartbeat();
+            }
+        });
+
+        console.log('Globexa Admin Heartbeat System Initialized');
+    })();
+  </script>
   </body>
   <!--end::Body-->
 </html>

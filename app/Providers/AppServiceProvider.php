@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Gate;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -26,7 +27,6 @@ class AppServiceProvider extends ServiceProvider
         |--------------------------------------------------------------------------
         | Referral Link Rate Limiter
         |--------------------------------------------------------------------------
-        | Maximum 20 requests per minute per IP.
         */
         RateLimiter::for('check-ref', function (Request $request) {
 
@@ -39,8 +39,6 @@ class AppServiceProvider extends ServiceProvider
         |--------------------------------------------------------------------------
         | Registration OTP Rate Limiter
         |--------------------------------------------------------------------------
-        | Maximum 3 OTP requests per 10 minutes per IP.
-        | Maximum 5 OTP requests per hour per email.
         */
         RateLimiter::for('registration-otp', function (Request $request) {
 
@@ -60,12 +58,23 @@ class AppServiceProvider extends ServiceProvider
         |--------------------------------------------------------------------------
         | Final Registration Rate Limiter
         |--------------------------------------------------------------------------
-        | Maximum 5 attempts per minute per IP.
         */
         RateLimiter::for('registration-submit', function (Request $request) {
 
             return Limit::perMinute(5)
                 ->by('registration-submit:' . $request->ip());
+
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Client Password Management Permission
+        |--------------------------------------------------------------------------
+        */
+        Gate::define('manage-client-passwords', function ($user) {
+
+            return $user->is_admin === true
+                && $user->inactive === false;
 
         });
     }

@@ -8,6 +8,8 @@ use Livewire\WithPagination;
 use App\Models\Client;
 use App\Models\SalarySlot;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Gate;
 
 class ClientsCrud extends Component
 {
@@ -90,6 +92,17 @@ class ClientsCrud extends Component
     public $can_account = true;
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Client Password Management
+    |--------------------------------------------------------------------------
+    */
+
+    public $passwordClientId = null;
+    public $passwordClientName = '';
+
+    public $newPassword = '';
+    public $newPasswordConfirmation = '';
     /*
     |--------------------------------------------------------------------------
     | Open Client Access Control
@@ -567,5 +580,132 @@ class ClientsCrud extends Component
         $this->photo = null;
 
         $this->updateMode = true;
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Open Client Change Password Modal
+    |--------------------------------------------------------------------------
+    */
+
+    public function showChangePassword($clientId)
+    {
+        Gate::authorize('manage-client-passwords');
+
+        $client = Client::findOrFail($clientId);
+
+        $this->passwordClientId = $client->id;
+        $this->passwordClientName = $client->name;
+
+        $this->newPassword = '';
+        $this->newPasswordConfirmation = '';
+
+        $this->resetValidation();
+
+        $this->dispatch('open-client-password-modal');
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Update Client Password
+    |--------------------------------------------------------------------------
+    */
+
+    public function updateClientPassword()
+    {
+        Gate::authorize('manage-client-passwords');
+
+        $this->validate([
+            'passwordClientId' => [
+                'required',
+                'integer',
+                'exists:clients,id',
+            ],
+
+            'newPassword' => [
+                'required',
+                'string',
+                'min:8',
+                'max:255',
+                'same:newPasswordConfirmation',
+            ],
+
+            'newPasswordConfirmation' => [
+                'required',
+                'string',
+            ],
+        ], [
+            'newPassword.required' =>
+                'Please enter a new password.',
+
+            'newPassword.min' =>
+                'Password must contain at least 8 characters.',
+
+            'newPassword.same' =>
+                'Password confirmation does not match.',
+
+            'newPasswordConfirmation.required' =>
+                'Please confirm the new password.',
+        ]);
+
+        $client = Client::findOrFail($this->passwordClientId);
+
+        DB::transaction(function () use ($client) {
+
+            /*
+            |--------------------------------------------------------------------------
+            | Update Password - Same Algorithm as ResetPasswordController
+            |--------------------------------------------------------------------------
+            */
+
+            $client->update([
+                'password' => Hash::make($this->newPassword),
+                'otp' => null,
+            ]);
+
+            /*
+            |--------------------------------------------------------------------------
+            | Revoke Existing Login Tokens
+            |--------------------------------------------------------------------------
+            */
+
+            $client->tokens()->delete();
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Clear Form
+        |--------------------------------------------------------------------------
+        */
+
+        $this->reset([
+            'passwordClientId',
+            'passwordClientName',
+            'newPassword',
+            'newPasswordConfirmation',
+        ]);
+
+        $this->resetValidation();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Close Modal
+        |--------------------------------------------------------------------------
+        */
+
+        $this->dispatch('close-client-password-modal');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Success Message
+        |--------------------------------------------------------------------------
+        */
+
+        $this->dispatch(
+            'show-toast',
+            message: 'Client Password Changed Successfully'
+        );
     }
 }

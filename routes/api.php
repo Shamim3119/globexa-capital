@@ -23,6 +23,69 @@ use App\Http\Controllers\Api\UserProfile;
 use App\Http\Controllers\Api\ClientNetworkController;
 use App\Http\Controllers\Api\VerificationController;
 use App\Http\Controllers\Api\ParameterController;
+use App\Http\Controllers\Api\ChatController;
+
+use App\Models\ClientBanner;
+use Illuminate\Support\Facades\Storage;
+
+use App\Http\Controllers\Api\ClientPasswordController;
+
+
+    Route::get('/client-banners', function () {
+
+        $banners = ClientBanner::query()
+            ->active()
+            ->orderBy('sort_order', 'asc')
+            ->orderBy('id', 'desc')
+            ->get()
+            ->map(function ($banner) {
+
+                return [
+                    'id' => $banner->id,
+                    'title' => $banner->title,
+                    'description' => $banner->description,
+                    'image_url' => url('/storage/' . ltrim($banner->image, '/')),
+                    'link_type' => $banner->link_type,
+                    'link' => $banner->link,
+                ];
+
+            });
+
+        return response()->json([
+            'success' => true,
+            'data' => $banners,
+        ]);
+
+    });
+
+
+
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Client Announcement API - React Web + React Native
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/client-announcements', function () {
+
+        $announcement = \Illuminate\Support\Facades\DB::table('client_announcements')
+            ->where('is_active', 1)
+            ->whereNotNull('message')
+            ->whereRaw("TRIM(message) <> ''")
+            ->orderByDesc('id')
+            ->first();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'id' => $announcement?->id,
+                'text' => $announcement?->message ?? '',
+            ],
+        ]);
+
+    });
 
 
 /*
@@ -99,6 +162,11 @@ Route::post(
 
 Route::middleware('auth:sanctum')->group(function () {
 
+
+    Route::middleware('auth:sanctum')->post(
+        '/change-password',
+        [ClientPasswordController::class, 'changePassword']
+    );
 
     /*
     |--------------------------------------------------------------------------
@@ -385,5 +453,64 @@ Route::middleware('auth:sanctum')->group(function () {
         '/parameters',
         [ParameterController::class, 'index']
     );
+
+
+
+    Route::middleware('auth:sanctum')->group(function () {
+
+    
+         /*
+        |--------------------------------------------------------------------------
+        | CLIENT LIVE CHAT API
+        |--------------------------------------------------------------------------
+        | React Web + React Native
+        | Authentication: Laravel Sanctum
+        |--------------------------------------------------------------------------
+        */
+
+        Route::prefix('chat')->group(function () {
+            /*
+            |--------------------------------------------------------------------------
+            | Admin Online / Offline Presence
+            |--------------------------------------------------------------------------
+            */
+
+            Route::get(
+                '/admin-presence',
+                [ChatController::class, 'adminPresence']
+            );
+
+            Route::get(
+                '/conversation',
+                [ChatController::class, 'conversation']
+            );
+
+            Route::get(
+                '/messages',
+                [ChatController::class, 'messages']
+            );
+
+            Route::post(
+                '/messages',
+                [ChatController::class, 'sendMessage']
+            )->middleware('throttle:30,1');
+
+            Route::post(
+                '/read',
+                [ChatController::class, 'markAsRead']
+            );
+
+            Route::get(
+                '/unread-count',
+                [ChatController::class, 'unreadCount']
+            );
+
+        });
+    });
+
+
+
+
+    
 
 });

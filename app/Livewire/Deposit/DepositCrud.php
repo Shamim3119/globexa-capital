@@ -30,6 +30,7 @@ class DepositCrud extends Component
 
     public $selectedDepositId;
     public $selectedStatus;
+    public $selectedRemarks = '';
     public $selectedDeposit;
 
 
@@ -126,12 +127,16 @@ class DepositCrud extends Component
         $this->selectedDepositId = $id;
 
         $this->selectedStatus = '';
+        $this->selectedRemarks = '';
+        $this->resetValidation();
 
         $this->selectedDeposit = Deposit::with([
             'depositer',
             'account.operator.currency',
             'status'
         ])->findOrFail($id);
+
+        $this->selectedRemarks = $this->selectedDeposit->remarks ?? '';
 
         $this->dispatch('openStatusModal');
     }
@@ -147,6 +152,7 @@ class DepositCrud extends Component
     {
         $this->validate([
             'selectedStatus' => 'required',
+            'selectedRemarks' => 'nullable|string|max:1000',
         ]);
 
         DB::beginTransaction();
@@ -201,6 +207,7 @@ class DepositCrud extends Component
             */
 
             $deposit->status_id = $this->selectedStatus;
+            $deposit->remarks = trim($this->selectedRemarks ?? '') ?: null;
             $deposit->accept_at = now();
 
             $deposit->save();
