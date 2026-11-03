@@ -41,7 +41,28 @@ class Client extends Authenticatable
                             'verification_status',
                             'verification_description',
 
+                            'can_deposit',
+                            'can_withdraw',
+                            'can_investment',
+                            'can_p2p',
+                            'can_transfer',
+                            'can_account',
+
+                            
+                            
+
                         ];
+
+    protected $casts = [
+        'amount' => 'decimal:2',
+        'created_at' => 'datetime',
+        'can_deposit' => 'boolean',
+        'can_withdraw' => 'boolean',
+        'can_investment' => 'boolean',
+        'can_p2p' => 'boolean',
+        'can_transfer' => 'boolean',
+        'can_account' => 'boolean',
+    ];
 
 
     public function parent()
@@ -124,5 +145,31 @@ class Client extends Authenticatable
     public function loginOtps()
     {
         return $this->hasMany(LoginOtp::class);
+    }
+
+
+    public function hasDescendant($clientId): bool
+    {
+        $clientId = (int) $clientId;
+
+        $children = Client::where('parent_id', $this->id)
+            ->pluck('id');
+
+        foreach ($children as $childId) {
+
+            // Direct child
+            if ((int) $childId === $clientId) {
+                return true;
+            }
+
+            // Check child network recursively
+            $child = Client::find($childId);
+
+            if ($child && $child->hasDescendant($clientId)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
