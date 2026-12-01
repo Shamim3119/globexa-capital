@@ -46,8 +46,10 @@ use App\Livewire\Settings\ClientAnnouncementsCrud;
 use App\Livewire\Settings\ClientBannersCrud;
 use App\Livewire\Website\PhotoGalleryCrud;
 use App\Livewire\Chat\ChatInbox;
+use App\Http\Controllers\Admin\DownloadDatabaseBackupController;
 
- 
+
+
 
 Route::get('/', function () {
 
@@ -68,7 +70,13 @@ Route::get('/', function () {
 Route::get('/portal', Login::class)->name('login');
 
 Route::middleware(['auth'])->group(function () {
-    
+
+
+
+    Route::middleware(['auth', 'can:manage-client-passwords', 'signed'])
+        ->get('/admin/database-backups/download/{filename}', DownloadDatabaseBackupController::class)
+        ->name('admin.database-backups.download');
+ 
 
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
 
@@ -142,25 +150,73 @@ Route::middleware(['auth'])->group(function () {
         ->name('rank-client-hero.index');
 
     Route::post('/logout', function () {
+
+        $user = auth()->user();
+
+        // Mark admin offline before logout.
+        if ($user && (int) $user->is_admin === 1) {
+            $user->forceFill([
+                'last_seen_at' => null,
+            ])->save();
+        }
+
         auth()->logout();
+
         request()->session()->invalidate();
         request()->session()->regenerateToken();
+
         return redirect('/');
+
     })->name('logout');
     
 
     Route::get('/chat', ChatInbox::class)
     ->name('chat.index');
 
+    // Secure Admin Chat Attachment Download
+    Route::get(
+        '/chat/attachments/{attachmentId}/download',
+        [
+            \App\Http\Controllers\Api\ChatAttachmentController::class,
+            'adminDownload'
+        ]
+    )
+    ->middleware('auth')
+    ->whereNumber('attachmentId')
+    ->name('admin.chat.attachments.download');
 
-    Route::post('/admin/chat/heartbeat', function () {
+
+
+    // Step 31.6.7.4.2: Secure Admin Chat Attachment Preview
+    Route::get(
+        '/chat/attachments/{attachmentId}/preview',
+        [
+            \App\Http\Controllers\Api\ChatAttachmentController::class,
+            'adminPreview'
+        ]
+    )
+        ->middleware('auth')
+        ->whereNumber('attachmentId')
+        ->name('admin.chat.attachments.preview');
+
+
+    Route::post('/admin/chat/heartbeat', function (
+        \Illuminate\Http\Request $request
+    ) {
         $user = \Illuminate\Support\Facades\Auth::user();
 
         abort_unless($user && (int) $user->is_admin === 1, 403);
 
-        $user->forceFill([
+        $data = [
             'last_seen_at' => now(),
-        ])->save();
+        ];
+
+        // Only update activity when the browser reports actual activity.
+        if ($request->boolean('active')) {
+            $data['last_activity_at'] = now();
+        }
+
+        $user->forceFill($data)->save();
 
         return response()->json([
             'success' => true,

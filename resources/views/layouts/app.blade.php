@@ -143,122 +143,11 @@
             <!--end::Navbar Search-->
 
             <!--begin::Messages Dropdown Menu-->
-            <li class="nav-item dropdown">
-              <a class="nav-link" data-bs-toggle="dropdown" href="#">
-                <i class="bi bi-chat-text"></i>
-                <span class="navbar-badge badge text-bg-danger">3</span>
-              </a>
-              <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-                <a href="#" class="dropdown-item">
-                  <!--begin::Message-->
-                  <div class="d-flex">
-                    <div class="flex-shrink-0">
-                      <img
-                        src="/dist/assets/img/user1-128x128.jpg"
-                        alt="User Avatar"
-                        class="img-size-50 rounded-circle me-3"
-                      />
-                    </div>
-                    <div class="flex-grow-1">
-                      <h3 class="dropdown-item-title">
-                        Brad Diesel
-                        <span class="float-end fs-7 text-danger"
-                          ><i class="bi bi-star-fill"></i
-                        ></span>
-                      </h3>
-                      <p class="fs-7">Call me whenever you can...</p>
-                      <p class="fs-7 text-secondary">
-                        <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
-                      </p>
-                    </div>
-                  </div>
-                  <!--end::Message-->
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item">
-                  <!--begin::Message-->
-                  <div class="d-flex">
-                    <div class="flex-shrink-0">
-                      <img
-                        src="/dist/assets/img/user8-128x128.jpg"
-                        alt="User Avatar"
-                        class="img-size-50 rounded-circle me-3"
-                      />
-                    </div>
-                    <div class="flex-grow-1">
-                      <h3 class="dropdown-item-title">
-                        John Pierce
-                        <span class="float-end fs-7 text-secondary">
-                          <i class="bi bi-star-fill"></i>
-                        </span>
-                      </h3>
-                      <p class="fs-7">I got your message bro</p>
-                      <p class="fs-7 text-secondary">
-                        <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
-                      </p>
-                    </div>
-                  </div>
-                  <!--end::Message-->
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item">
-                  <!--begin::Message-->
-                  <div class="d-flex">
-                    <div class="flex-shrink-0">
-                      <img
-                        src="/dist/assets/img/user3-128x128.jpg"
-                        alt="User Avatar"
-                        class="img-size-50 rounded-circle me-3"
-                      />
-                    </div>
-                    <div class="flex-grow-1">
-                      <h3 class="dropdown-item-title">
-                        Nora Silvester
-                        <span class="float-end fs-7 text-warning">
-                          <i class="bi bi-star-fill"></i>
-                        </span>
-                      </h3>
-                      <p class="fs-7">The subject goes here</p>
-                      <p class="fs-7 text-secondary">
-                        <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
-                      </p>
-                    </div>
-                  </div>
-                  <!--end::Message-->
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item dropdown-footer">See All Messages</a>
-              </div>
-            </li>
+ 
             <!--end::Messages Dropdown Menu-->
 
             <!--begin::Notifications Dropdown Menu-->
-            <li class="nav-item dropdown">
-              <a class="nav-link" data-bs-toggle="dropdown" href="#">
-                <i class="bi bi-bell-fill"></i>
-                <span class="navbar-badge badge text-bg-warning">15</span>
-              </a>
-              <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-                <span class="dropdown-item dropdown-header">15 Notifications</span>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item">
-                  <i class="bi bi-envelope me-2"></i> 4 new messages
-                  <span class="float-end text-secondary fs-7">3 mins</span>
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item">
-                  <i class="bi bi-people-fill me-2"></i> 8 friend requests
-                  <span class="float-end text-secondary fs-7">12 hours</span>
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item">
-                  <i class="bi bi-file-earmark-fill me-2"></i> 3 new reports
-                  <span class="float-end text-secondary fs-7">2 days</span>
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item dropdown-footer"> See All Notifications </a>
-              </div>
-            </li>
+              <livewire:admin.pending-transactions-bell />
             <!--end::Notifications Dropdown Menu-->
 
             <!--begin::Fullscreen Toggle-->
@@ -1023,15 +912,81 @@
         const heartbeatUrl = @json(route('admin.chat.heartbeat'));
         const csrfToken = @json(csrf_token());
 
-        const HEARTBEAT_INTERVAL = 30000; // 30 seconds
+        const HEARTBEAT_INTERVAL = 30000;
+        const IDLE_TIMEOUT = 5 * 60 * 1000;
+
+        // Share activity between tabs on the same browser origin.
+        const ACTIVITY_STORAGE_KEY = 'globexa_admin_last_activity';
 
         let heartbeatInProgress = false;
+        let lastActivity = Date.now();
+
+        function recordActivity() {
+            // Hidden tabs should not report activity.
+            if (document.visibilityState !== 'visible') {
+                return;
+            }
+
+            lastActivity = Date.now();
+
+            try {
+                localStorage.setItem(
+                    ACTIVITY_STORAGE_KEY,
+                    String(lastActivity)
+                );
+            } catch (error) {
+                // Continue tracking activity in memory.
+            }
+        }
+
+        function getLastActivity() {
+            let latestActivity = lastActivity;
+
+            try {
+                const storedActivity = Number(
+                    localStorage.getItem(ACTIVITY_STORAGE_KEY)
+                );
+
+                if (
+                    Number.isFinite(storedActivity) &&
+                    storedActivity > latestActivity &&
+                    storedActivity <= Date.now()
+                ) {
+                    latestActivity = storedActivity;
+                }
+            } catch (error) {
+                // Use in-memory activity timestamp.
+            }
+
+            return latestActivity;
+        }
+
+        function isAdminActive() {
+            return (Date.now() - getLastActivity()) < IDLE_TIMEOUT;
+        }
+
+        // Record meaningful browser activity.
+        [
+            'mousemove',
+            'mousedown',
+            'keydown',
+            'scroll',
+            'touchstart'
+        ].forEach(function (eventName) {
+            document.addEventListener(
+                eventName,
+                recordActivity,
+                { passive: true }
+            );
+        });
+
+        // Initialize activity on page load.
+        if (document.visibilityState === 'visible') {
+            recordActivity();
+        }
 
         async function sendHeartbeat() {
             if (heartbeatInProgress) return;
-
-            // Do not report activity while the browser tab is hidden.
-           // if (document.visibilityState !== 'visible') return;
 
             heartbeatInProgress = true;
 
@@ -1042,8 +997,12 @@
                     headers: {
                         'X-CSRF-TOKEN': csrfToken,
                         'X-Requested-With': 'XMLHttpRequest',
-                        'Accept': 'application/json'
-                    }
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        active: isAdminActive()
+                    })
                 });
 
                 if (!response.ok) {
@@ -1054,7 +1013,10 @@
                     return;
                 }
 
-                console.log('Globexa Admin Heartbeat: OK');
+                console.log(
+                    'Globexa Admin Heartbeat: OK',
+                    isAdminActive() ? 'ACTIVE' : 'IDLE'
+                );
 
             } catch (error) {
                 console.error(
@@ -1066,22 +1028,29 @@
             }
         }
 
-        // Send immediately when the admin page opens.
+        // Send immediately.
         sendHeartbeat();
 
         // Repeat every 30 seconds.
         setInterval(sendHeartbeat, HEARTBEAT_INTERVAL);
 
-        // Send when admin returns to the browser tab.
+        // Update activity when returning to the tab.
         document.addEventListener('visibilitychange', function () {
             if (document.visibilityState === 'visible') {
+                recordActivity();
                 sendHeartbeat();
             }
         });
 
-        console.log('Globexa Admin Heartbeat System Initialized');
+        console.log(
+            'Globexa Admin Activity Tracking Initialized'
+        );
     })();
   </script>
+
+{{-- Database Backup Livewire Component --}}
+<livewire:admin.database-backup />
+
   </body>
   <!--end::Body-->
 </html>

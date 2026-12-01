@@ -403,6 +403,20 @@
               @endcan
 
 
+              @can('manage-client-passwords')
+                  <li class="nav-item">
+                      <a href="#"
+                        class="nav-link"
+                        data-bs-toggle="modal"
+                        data-bs-target="#databaseBackupConfirmModal"
+                        onclick="event.preventDefault()">
+
+                          <i class="nav-icon bi bi-database-down"></i>
+                          <p>Database Backup</p>
+
+                      </a>
+                  </li>
+              @endcan
 
 
 

@@ -264,7 +264,7 @@
                                     </th>
 
                                     <th style="text-align:center">
-                                        Status
+                                        Action
                                     </th>
 
                                 </tr>
@@ -394,46 +394,72 @@
                                         </td>
 
 
-                                        {{-- Status --}}
-                                        <td style="text-align:center">
+                                        {{-- Actions: compact status icon + read-only details --}}
+                                        <td class="text-center align-middle" style="min-width:100px;">
+                                            <div class="d-inline-flex align-items-center justify-content-center gap-2">
 
-                                            @php
-                                                $status = $deposit->status->name ?? '';
-                                            @endphp
-
-
-                                            @if($status == 'Pending')
+                                                @if((int) $deposit->status_id === 1)
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-warning btn-sm d-inline-flex align-items-center justify-content-center"
+                                                        style="width:34px; height:34px; padding:0;"
+                                                        wire:click="openStatusModal({{ $deposit->id }})"
+                                                        wire:loading.attr="disabled"
+                                                        wire:target="openStatusModal({{ $deposit->id }})"
+                                                        title="Pending — Update Deposit Status"
+                                                        aria-label="Update pending deposit #{{ $deposit->id }}"
+                                                    >
+                                                        <i class="bi bi-clock-history"></i>
+                                                    </button>
+                                                @elseif((int) $deposit->status_id === 2)
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-success btn-sm d-inline-flex align-items-center justify-content-center"
+                                                        style="width:34px; height:34px; padding:0;"
+                                                        title="{{ $deposit->status?->name ?? 'Success' }}"
+                                                        aria-label="Deposit #{{ $deposit->id }}: {{ $deposit->status?->name ?? 'Success' }}"
+                                                        disabled
+                                                    >
+                                                        <i class="bi bi-check-lg"></i>
+                                                    </button>
+                                                @elseif((int) $deposit->status_id === 3)
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-danger btn-sm d-inline-flex align-items-center justify-content-center"
+                                                        style="width:34px; height:34px; padding:0;"
+                                                        title="{{ $deposit->status?->name ?? 'Cancelled' }}"
+                                                        aria-label="Deposit #{{ $deposit->id }}: {{ $deposit->status?->name ?? 'Cancelled' }}"
+                                                        disabled
+                                                    >
+                                                        <i class="bi bi-x-lg"></i>
+                                                    </button>
+                                                @else
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-secondary btn-sm d-inline-flex align-items-center justify-content-center"
+                                                        style="width:34px; height:34px; padding:0;"
+                                                        title="{{ $deposit->status?->name ?? 'Unknown status' }}"
+                                                        aria-label="Deposit #{{ $deposit->id }}: {{ $deposit->status?->name ?? 'Unknown status' }}"
+                                                        disabled
+                                                    >
+                                                        <i class="bi bi-question-lg"></i>
+                                                    </button>
+                                                @endif
 
                                                 <button
-                                                    class="btn btn-warning btn-sm"
-                                                    wire:click="openStatusModal({{ $deposit->id }})"
+                                                    type="button"
+                                                    class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center"
+                                                    style="width:34px; height:34px; padding:0;"
+                                                    wire:click="showDetails({{ $deposit->id }})"
+                                                    wire:loading.attr="disabled"
+                                                    wire:target="showDetails({{ $deposit->id }})"
+                                                    title="View Deposit & Banking Details"
+                                                    aria-label="View details of deposit #{{ $deposit->id }}"
                                                 >
-                                                    Pending
+                                                    <i class="bi bi-eye"></i>
                                                 </button>
 
-
-                                            @elseif($status == 'Success')
-
-                                                <span class="btn btn-success btn-sm">
-                                                    Success
-                                                </span>
-
-
-                                            @elseif($status == 'Cancelled')
-
-                                                <span class="btn btn-danger btn-sm">
-                                                    Cancelled
-                                                </span>
-
-
-                                            @else
-
-                                                <span class="badge bg-secondary">
-                                                    {{ $status ?: 'Unknown' }}
-                                                </span>
-
-                                            @endif
-
+                                            </div>
                                         </td>
 
                                     </tr>
@@ -663,6 +689,165 @@
 
     </div>
 
+    {{-- ===========================================================
+         Deposit Details Modal (read-only)
+         =========================================================== --}}
+    <div
+        class="modal fade"
+        id="depositDetailsModal"
+        tabindex="-1"
+        aria-labelledby="depositDetailsModalLabel"
+        aria-hidden="true"
+        wire:ignore.self
+    >
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-semibold" id="depositDetailsModalLabel">
+                        <i class="bi bi-receipt-cutoff me-2 text-primary"></i>
+                        Deposit Details
+                        @if($detailDeposit)
+                            <span class="text-muted">#{{ $detailDeposit->id }}</span>
+                        @endif
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    @if($detailDeposit)
+                        @php
+                            $detailClient = $detailDeposit->depositer;
+                            $detailAccount = $detailDeposit->account;
+                            $detailOperator = $detailAccount?->operator;
+                            $detailCurrency = $detailOperator?->currency?->name ?? '—';
+                            $detailStatus = $detailDeposit->status?->name ?? 'Unknown';
+                            $dateOrDash = fn ($date) => $date ? \Carbon\Carbon::parse($date)->format('d M Y, h:i A') : '—';
+                            $moneyOrDash = fn ($amount) => $amount === null ? '—' : number_format((float) $amount, 2);
+                        @endphp
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <div>
+                                <div class="small text-muted">Transaction status</div>
+                                <span class="badge {{ (int) $detailDeposit->status_id === 1 ? 'text-bg-warning' : ((int) $detailDeposit->status_id === 2 ? 'text-bg-success' : ((int) $detailDeposit->status_id === 3 ? 'text-bg-danger' : 'text-bg-secondary')) }}">
+                                    {{ $detailStatus }}
+                                </span>
+                            </div>
+                            <div class="text-md-end">
+                                <div class="small text-muted">Deposit ID</div>
+                                <div class="fw-bold">#{{ $detailDeposit->id }}</div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-lg-6">
+                                <div class="card h-100">
+                                    <div class="card-header fw-semibold">
+                                        <i class="bi bi-person me-1"></i> Client Information
+                                    </div>
+                                    <div class="card-body p-0">
+                                        <table class="table table-sm table-bordered mb-0 align-middle">
+                                            <tbody>
+                                                <tr><th style="width:38%">Client ID</th><td>{{ $detailClient?->id ?? '—' }}</td></tr>
+                                                <tr><th>Client Name</th><td class="text-break">{{ $detailClient?->name ?? '—' }}</td></tr>
+                                                <tr><th>Phone</th><td class="text-break">{{ $detailClient?->phone ?? '—' }}</td></tr>
+                                                <tr><th>Email</th><td class="text-break">{{ $detailClient?->email ?? '—' }}</td></tr>
+                                                <tr><th>Address</th><td class="text-break">{{ $detailClient?->address ?? '—' }}</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-6">
+                                <div class="card h-100">
+                                    <div class="card-header fw-semibold">
+                                        <i class="bi bi-bank me-1"></i> Banking / Receiving Account
+                                    </div>
+                                    <div class="card-body p-0">
+                                        <table class="table table-sm table-bordered mb-0 align-middle">
+                                            <tbody>
+                                                <tr><th style="width:38%">Account ID</th><td>{{ $detailAccount?->id ?? '—' }}</td></tr>
+                                                <tr><th>Account Name</th><td class="text-break fw-semibold">{{ $detailAccount?->account_name ?? '—' }}</td></tr>
+                                                <tr><th>Account Number</th><td class="text-break fw-semibold">{{ $detailAccount?->account_no ?? '—' }}</td></tr>
+                                                <tr><th>Bank / Operator</th><td class="text-break">{{ $detailOperator?->name ?? '—' }}</td></tr>
+                                                <tr><th>Currency</th><td>{{ $detailCurrency }}</td></tr>
+                                                <tr><th>Account Status</th><td>
+                                                    @if($detailAccount && $detailAccount->inactive !== null)
+                                                        {{ (int) $detailAccount->inactive === 1 ? 'Inactive' : 'Active' }}
+                                                    @else
+                                                        —
+                                                    @endif
+                                                </td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-12">
+                                <div class="card">
+                                    <div class="card-header fw-semibold">
+                                        <i class="bi bi-cash-coin me-1"></i> Deposit Transaction
+                                    </div>
+                                    <div class="card-body p-0">
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-bordered mb-0 align-middle">
+                                                <tbody>
+                                                    <tr><th style="width:26%">Deposit Amount</th><td class="fw-semibold">{{ $moneyOrDash($detailDeposit->amount) }}</td></tr>
+                                                    <tr><th>Exchange Amount</th><td class="fw-semibold text-success">{{ $moneyOrDash($detailDeposit->exchange_amount) }} {{ $detailCurrency !== '—' ? $detailCurrency : '' }}</td></tr>
+                                                    <tr><th>Transaction ID</th><td class="text-break">{{ $detailDeposit->trxid ?: '—' }}</td></tr>
+                                                    <tr><th>Deposit Created At</th><td>{{ $dateOrDash($detailDeposit->created_at) }}</td></tr>
+                                                    <tr><th>Accepted At</th><td>{{ $dateOrDash($detailDeposit->accept_at) }}</td></tr>
+                                                    <tr><th>Last Updated At</th><td>{{ $dateOrDash($detailDeposit->updated_at) }}</td></tr>
+                                                    <tr><th>Status</th><td>{{ $detailStatus }}</td></tr>
+                                                    <tr><th>Remarks</th><td class="text-break" style="white-space:pre-wrap">{{ $detailDeposit->remarks ?: '—' }}</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-12">
+                                <div class="card mb-0">
+                                    <div class="card-header fw-semibold">
+                                        <i class="bi bi-image me-1"></i> Deposit Slip
+                                    </div>
+                                    <div class="card-body text-center">
+                                        @if($detailDeposit->deposit_doc)
+                                            <a
+                                                href="{{ asset($detailDeposit->deposit_doc) }}"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                title="Open deposit slip"
+                                            >
+                                                <img
+                                                    src="{{ asset($detailDeposit->deposit_doc) }}"
+                                                    class="img-fluid rounded border"
+                                                    style="max-height:320px; object-fit:contain;"
+                                                    alt="Deposit slip for transaction #{{ $detailDeposit->id }}"
+                                                >
+                                            </a>
+                                            <div class="small text-muted mt-2">Click the image to open the full-size slip.</div>
+                                        @else
+                                            <span class="text-muted">No slip uploaded.</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @else
+                        <p class="text-muted mb-0">Loading deposit details...</p>
+                    @endif
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     {!! Toast::get_toast_message() !!}
 
     <script>
@@ -679,7 +864,14 @@
             });
 
             Livewire.on('closeStatusModal', () => {
-                bootstrap.Modal.getInstance(document.getElementById('statusModal')).hide();
+                bootstrap.Modal.getInstance(document.getElementById('statusModal'))?.hide();
+            });
+
+            Livewire.on('open-deposit-details-modal', () => {
+                const modal = document.getElementById('depositDetailsModal');
+                if (modal) {
+                    bootstrap.Modal.getOrCreateInstance(modal).show();
+                }
             });
 
         });

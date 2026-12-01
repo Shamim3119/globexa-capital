@@ -95,7 +95,12 @@ class BussinessAccountCrud extends Component
             'inactive' => $this->inactive ? 1 : 0,
         ]);
 
+        $data = [
+            'inactive' => $this->inactive ? 1 : 0,
 
+            // Add your existing validated account fields here.
+            // Use the exact field/property names from your component.
+        ];
         if ($this->qr_code) {
 
             if ($account->qr_code && Storage::disk('public')->exists('qr_code/'.$account->qr_code)) {

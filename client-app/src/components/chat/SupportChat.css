@@ -277,3 +277,305 @@
         height: 54px;
     }
 }
+
+
+
+/* ==========================================
+   Globexa Capital - Attachment UI
+========================================== */
+
+.gx-chat-attachments {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 8px 0;
+    width: 100%;
+    min-width: 0;
+}
+
+.gx-chat-attachment-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 8px;
+    background: rgba(128, 128, 128, 0.12);
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.gx-chat-attachment-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+}
+
+.gx-chat-attachment-details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+    min-width: 0;
+}
+
+.gx-chat-attachment-details strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.gx-chat-attachment-details small {
+    font-size: 11px;
+    opacity: 0.75;
+}
+
+.gx-chat-attachment-download {
+    align-self: flex-end;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    background: #2563eb;
+    color: #fff;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.gx-chat-attachment-download:hover {
+    background: #1d4ed8;
+}
+
+/* Wider bubble for attachment messages */
+.gx-chat-message-bubble:has(.gx-chat-attachments) {
+    width: min(100%, 310px);
+    max-width: 95%;
+    box-sizing: border-box;
+}
+
+/* Mobile attachment layout */
+@media (max-width: 576px) {
+    .gx-chat-message-bubble:has(.gx-chat-attachments) {
+        width: min(100%, 290px);
+        max-width: 100%;
+    }
+}
+
+
+
+
+/* ==========================================
+   Step 31.6.7.2 - Chat Upload Progress Bar
+========================================== */
+
+.gx-chat-upload-progress {
+    padding: 12px 15px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+.gx-chat-upload-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.gx-chat-upload-filename {
+    min-width: 0;
+    flex: 1;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gx-chat-upload-header strong {
+    font-size: 12px;
+    color: #1769aa;
+    flex-shrink: 0;
+}
+
+.gx-chat-upload-track {
+    width: 100%;
+    height: 7px;
+    background: #dbeafe;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.gx-chat-upload-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1769aa, #38bdf8);
+    border-radius: 20px;
+    transition: width 0.2s ease;
+}
+
+.gx-chat-upload-status {
+    margin-top: 6px;
+    font-size: 11px;
+    color: #64748b;
+}
+
+
+/* ==========================================
+   Step 31.6.7.3 - Attachment Preview
+========================================== */
+
+/* Preview + Download buttons */
+
+.gx-chat-attachment-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: 100%;
+}
+
+.gx-chat-attachment-preview {
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    background: #e0f2fe;
+    color: #075985;
+}
+
+.gx-chat-attachment-preview:hover {
+    background: #bae6fd;
+}
+
+.gx-chat-attachment-preview:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+/* Modal overlay */
+
+.gx-chat-preview-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    background: rgba(15, 23, 42, 0.78);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Modal window */
+
+.gx-chat-preview-modal {
+    width: min(900px, 100%);
+    height: min(85dvh, 800px);
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+/* Header */
+
+.gx-chat-preview-header {
+    padding: 12px 16px;
+    background: #003366;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.gx-chat-preview-header strong {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+}
+
+.gx-chat-preview-header button {
+    background: transparent;
+    color: #fff;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+/* Preview content */
+
+.gx-chat-preview-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    overflow: auto;
+}
+
+.gx-chat-preview-image {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.gx-chat-preview-pdf {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: #fff;
+}
+
+.gx-chat-preview-status {
+    font-size: 14px;
+    color: #334155;
+}
+
+.gx-chat-preview-error {
+    color: #b91c1c;
+    font-size: 13px;
+    padding: 20px;
+    text-align: center;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 576px) {
+    .gx-chat-preview-overlay {
+        padding: 10px;
+    }
+
+    .gx-chat-preview-modal {
+        width: 100%;
+        height: 90dvh;
+    }
+
+    .gx-chat-preview-header {
+        padding: 12px;
+    }
+}

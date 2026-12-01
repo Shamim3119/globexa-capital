@@ -212,8 +212,8 @@
                                         Amount
                                     </th>
 
-                                    <th style="text-align:center">
-                                        Status
+                                    <th class="text-center" style="min-width: 100px;">
+                                        Action
                                     </th>
 
                                 </tr>
@@ -273,13 +273,36 @@
                                         </td>
 
 
-                                        {{-- Status --}}
-                                        <td style="text-align:center">
+                                        {{-- Action: existing success indicator + details --}}
+                                        <td class="text-center align-middle">
+                                            <div class="d-flex align-items-center justify-content-center gap-2">
 
-                                            <span class="btn btn-success btn-sm">
-                                                Success
-                                            </span>
+                                                {{-- P2P records currently have no editable status field. --}}
+                                                <span title="Success" aria-label="Success">
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-success btn-sm"
+                                                        style="width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0;"
+                                                        disabled
+                                                    >
+                                                        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                                    </button>
+                                                </span>
 
+                                                {{-- Read-only P2P details --}}
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-outline-primary btn-sm"
+                                                    style="width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0;"
+                                                    wire:click="showDetails({{ $p2p->id }})"
+                                                    wire:loading.attr="disabled"
+                                                    wire:target="showDetails({{ $p2p->id }})"
+                                                    title="View P2P Details"
+                                                    aria-label="View details for P2P #{{ $p2p->id }}"
+                                                >
+                                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                                </button>
+                                            </div>
                                         </td>
 
                                     </tr>
@@ -374,5 +397,142 @@
         </div>
 
     </div>
+
+
+
+    {{-- =========================================================
+         P2P Details Modal (Read Only)
+         ========================================================= --}}
+    <div
+        class="modal fade"
+        id="p2pDetailsModal"
+        tabindex="-1"
+        aria-labelledby="p2pDetailsModalLabel"
+        aria-hidden="true"
+        wire:ignore.self
+    >
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-semibold" id="p2pDetailsModalLabel">
+                        <i class="bi bi-arrow-left-right me-2 text-primary"></i>
+                        P2P Transaction Details
+                        @if($detailP2P)
+                            <span class="text-muted">#{{ $detailP2P->id }}</span>
+                        @endif
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    @if($detailP2P)
+                        @php
+                            $detailSender = $detailP2P->sender;
+                            $detailReceiver = $detailP2P->receiver;
+                            $dateOrDash = fn ($value) => $value ? \Carbon\Carbon::parse($value)->format('d M Y, h:i A') : '—';
+                        @endphp
+
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                            <div>
+                                <div class="small text-muted">P2P Transaction</div>
+                                <div class="fw-bold">#{{ $detailP2P->id }}</div>
+                            </div>
+                            <div class="text-md-end">
+                                <div class="small text-muted">Status (current list display)</div>
+                                <span class="badge text-bg-success">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Success
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-lg-6">
+                                <div class="card h-100">
+                                    <div class="card-header fw-semibold">
+                                        <i class="bi bi-box-arrow-up-right me-1 text-danger"></i>
+                                        Sender (From)
+                                    </div>
+                                    <div class="card-body p-0">
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-bordered mb-0 align-middle">
+                                                <tbody>
+                                                    <tr><th style="width:38%">Client ID</th><td>{{ $detailSender?->id ?? $detailP2P->from_id ?? '—' }}</td></tr>
+                                                    <tr><th>Name</th><td class="text-break">{{ $detailSender?->name ?? '—' }}</td></tr>
+                                                    <tr><th>Phone</th><td class="text-break">{{ $detailSender?->phone ?? '—' }}</td></tr>
+                                                    <tr><th>Email</th><td class="text-break">{{ $detailSender?->email ?? '—' }}</td></tr>
+                                                    <tr><th>Address</th><td class="text-break">{{ $detailSender?->address ?? '—' }}</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-6">
+                                <div class="card h-100">
+                                    <div class="card-header fw-semibold">
+                                        <i class="bi bi-box-arrow-in-down-left me-1 text-success"></i>
+                                        Receiver (To)
+                                    </div>
+                                    <div class="card-body p-0">
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-bordered mb-0 align-middle">
+                                                <tbody>
+                                                    <tr><th style="width:38%">Client ID</th><td>{{ $detailReceiver?->id ?? $detailP2P->to_id ?? '—' }}</td></tr>
+                                                    <tr><th>Name</th><td class="text-break">{{ $detailReceiver?->name ?? '—' }}</td></tr>
+                                                    <tr><th>Phone</th><td class="text-break">{{ $detailReceiver?->phone ?? '—' }}</td></tr>
+                                                    <tr><th>Email</th><td class="text-break">{{ $detailReceiver?->email ?? '—' }}</td></tr>
+                                                    <tr><th>Address</th><td class="text-break">{{ $detailReceiver?->address ?? '—' }}</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="card mb-0">
+                                    <div class="card-header fw-semibold">
+                                        <i class="bi bi-cash-stack me-1"></i> Transaction Information
+                                    </div>
+                                    <div class="card-body p-0">
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-bordered mb-0 align-middle">
+                                                <tbody>
+                                                    <tr><th style="width:26%">P2P ID</th><td>#{{ $detailP2P->id }}</td></tr>
+                                                    <tr><th>Amount</th><td class="fw-semibold text-success">{{ number_format((float) ($detailP2P->amount ?? 0), 2) }}</td></tr>
+                                                    <tr><th>From Client ID</th><td>{{ $detailP2P->from_id }}</td></tr>
+                                                    <tr><th>To Client ID</th><td>{{ $detailP2P->to_id }}</td></tr>
+                                                    <tr><th>Created At</th><td>{{ $dateOrDash($detailP2P->created_at) }}</td></tr>
+                                                    <tr><th>Updated At</th><td>{{ $dateOrDash($detailP2P->updated_at) }}</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @else
+                        <p class="text-muted mb-0">Loading P2P details...</p>
+                    @endif
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('livewire:init', () => {
+            Livewire.on('open-p2p-details-modal', () => {
+                const modal = document.getElementById('p2pDetailsModal');
+                if (modal) {
+                    bootstrap.Modal.getOrCreateInstance(modal).show();
+                }
+            });
+        });
+    </script>
 
 </div>

@@ -1,0 +1,41 @@
+# Globexa Capital - EAS Build Ignore Rules
+# Repository root contains Laravel and other projects.
+# Upload only the React Native mobile application.
+
+# Exclude everything at repository root.
+/*
+
+# Include mobile-app and its contents.
+!/mobile-app/
+!/mobile-app/**
+
+# Exclude unnecessary generated files.
+/mobile-app/**/node_modules/
+/mobile-app/**/.gradle/
+/mobile-app/**/build/
+/mobile-app/.expo/
+/mobile-app/.git/
+/mobile-app/.idea/
+/mobile-app/.vscode/
+/mobile-app/coverage/
+/mobile-app/android/local.properties
+
+# Exclude local environments and sensitive credentials.
+/mobile-app/**/.env
+/mobile-app/**/.env.*
+/mobile-app/**/credentials.json
+/mobile-app/**/*adminsdk*.json
+/mobile-app/**/*service-account*.json
+/mobile-app/**/*.pem
+/mobile-app/**/*.key
+/mobile-app/**/*.keystore
+/mobile-app/**/*.jks
+
+# Exclude local backups, logs and APKs.
+/mobile-app/**/*.log
+/mobile-app/**/*.bak*
+/mobile-app/**/*.apk
+/mobile-app/**/*.aab
+
+# Keep android/gradlew and native Firebase files.
+# Do not add /mobile-app/android to exclusions.

@@ -35,6 +35,9 @@ class WithdrawCrud extends Component
     public $selectedStatus;
     public $selectedwithdraw;
 
+    // Read-only details modal; independent of status-update form.
+    public $detailWithdraw = null;
+
     public $trxid;
     public $withdraw_doc;
 
@@ -263,6 +266,23 @@ class WithdrawCrud extends Component
 
     /*
     |--------------------------------------------------------------------------
+    | Open Read-Only Withdraw Details Modal
+    |--------------------------------------------------------------------------
+    */
+
+    public function showDetails($id)
+    {
+        $this->detailWithdraw = Withdraw::with([
+            'withdrawer',
+            'account.operator.currency',
+            'status',
+        ])->findOrFail($id);
+
+        $this->dispatch('open-withdraw-details-modal');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
     | Render
     |--------------------------------------------------------------------------
     */
@@ -441,6 +461,7 @@ class WithdrawCrud extends Component
         */
 
         $withdraws = $query
+            ->orderBy('status_id', 'asc')
             ->orderByDesc('id')
             ->paginate(25);
 

@@ -101,8 +101,29 @@
                             >
                         </div>
 
+                        {{-- Investment Commission Filter (ALL = no package restriction) --}}
+                        <div class="col-md-3">
+                            <label for="investmentCommissionFilter" class="form-label">
+                                Investment Commission
+                            </label>
+
+                            <select
+                                id="investmentCommissionFilter"
+                                class="form-select"
+                                wire:model.live="investmentCommission"
+                            >
+                                <option value="">ALL</option>
+
+                                @foreach($investmentCommissions as $commission)
+                                    <option value="{{ $commission->id }}">
+                                        {{ $commission->day }} day / {{ $commission->deposite_commission }} %
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
                         {{-- Clear --}}
-                        <div class="col-md-1 d-flex align-items-end">
+                        <div class="col-md-1 d-flex align-items-end ms-md-auto">
                             <button
                                 type="button"
                                 wire:click="clearFilters"
@@ -340,92 +361,123 @@
                                         </td>
 
                                         {{-- Actions --}}
-                                        <td style="text-align:center">
+                                        <td class="text-center align-middle" style="min-width: 160px;">
 
-                                            {{-- Edit Button --}}
-                                            <button
-                                                wire:click="edit({{ $client->id }})"
-                                                class="btn btn-primary btn-sm"
-                                                title="Edit"
-                                            >
-                                                <i class="bi bi-pencil-square"></i>
-                                            </button>
+                                            <div class="d-flex flex-column align-items-center justify-content-center gap-2"
+                                                style="min-height: 86px;">
+
+                                                {{-- ================= FIRST ROW ================= --}}
+                                                <div class="d-flex justify-content-center align-items-center gap-2">
+
+                                                    {{-- Edit Button --}}
+                                                    <button
+                                                        type="button"
+                                                        wire:click="edit({{ $client->id }})"
+                                                        class="btn btn-primary btn-sm"
+                                                        title="Edit"
+                                                    >
+                                                        <i class="bi bi-pencil-square"></i>
+                                                    </button>
+
+                                                    {{-- Change Password Button --}}
+                                                    @can('manage-client-passwords')
+                                                        <button
+                                                            type="button"
+                                                            class="btn btn-sm btn-outline-warning"
+                                                            wire:click="showChangePassword({{ $client->id }})"
+                                                            wire:loading.attr="disabled"
+                                                            wire:target="showChangePassword({{ $client->id }})"
+                                                            title="Change Client Password"
+                                                        >
+                                                            <i class="bi bi-key-fill"></i>
+                                                        </button>
+                                                    @endcan
+
+                                                    {{-- Client Access Control --}}
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-outline-primary"
+                                                        wire:click="showAccessControl({{ $client->id }})"
+                                                        title="Client Access Control"
+                                                    >
+                                                        <i class="bi bi-shield-lock"></i>
+                                                    </button>
+
+                                                </div>
 
 
-                                            {{-- Change Password Button --}}
+                                                {{-- ================= SECOND ROW ================= --}}
+                                                <div class="d-flex justify-content-center align-items-center gap-2">
 
-                                            @can('manage-client-passwords')
+                                                    {{-- Client Income Control --}}
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-outline-success"
+                                                        wire:click="showIncomeControl({{ $client->id }})"
+                                                        wire:loading.attr="disabled"
+                                                        wire:target="showIncomeControl({{ $client->id }})"
+                                                        title="Client Income Control"
+                                                        aria-label="Income Control for client {{ $client->id }}"
+                                                    >
+                                                        <i class="bi bi-cash-stack"></i>
+                                                    </button>
 
-                                                <button
-                                                    type="button"
-                                                    class="btn btn-sm btn-outline-warning"
-                                                    wire:click="showChangePassword({{ $client->id }})"
-                                                    wire:loading.attr="disabled"
-                                                    wire:target="showChangePassword({{ $client->id }})"
-                                                    title="Change Client Password"
-                                                >
-                                                    <i class="bi bi-key-fill"></i>
-                                                </button>
+                                                    {{-- Client Details --}}
+                                                    <button
+                                                        type="button"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#ModalClient"
+                                                        wire:click="showDetails({{ $client->id }})"
+                                                        class="btn btn-success btn-sm"
+                                                        title="Details"
+                                                    >
+                                                        <i class="bi bi-eye"></i>
+                                                    </button>
 
-                                            @endcan
+                                                    {{-- Verification --}}
+                                                    @if($client->verification_status == 1)
 
-                                            {{-- Access Button --}}
-                                            <button
-                                                type="button"
-                                                class="btn btn-sm btn-outline-primary"
-                                                wire:click="showAccessControl({{ $client->id }})"
-                                                title="Client Access Control"
-                                            >
-                                                <i class="bi bi-shield-lock"></i>
-                                            </button>
+                                                        <button
+                                                            type="button"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#ModalVerification"
+                                                            wire:click="showVerification({{ $client->id }})"
+                                                            class="btn btn-success btn-sm"
+                                                            title="Verified"
+                                                        >
+                                                            <i class="bi bi-shield-check"></i>
+                                                        </button>
 
+                                                    @elseif($client->verification_status == 2)
 
-                                            {{-- Details Button --}}
-                                            <button
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#ModalClient"
-                                                wire:click="showDetails({{ $client->id }})"
-                                                class="btn btn-success btn-sm"
-                                                title="Details"
-                                            >
-                                                <i class="bi bi-eye"></i>
-                                            </button>
+                                                        <button
+                                                            type="button"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#ModalVerification"
+                                                            wire:click="showVerification({{ $client->id }})"
+                                                            class="btn btn-warning btn-sm"
+                                                            title="Pending Verification"
+                                                        >
+                                                            <i class="bi bi-shield-exclamation"></i>
+                                                        </button>
 
-                                            {{-- Verification Button --}}
-                                            @if($client->verification_status == 1)
-                                                {{-- 1: Success (Green), Clickable, Shows Modal --}}
-                                                <button
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#ModalVerification"
-                                                    wire:click="showVerification({{ $client->id }})"
-                                                    class="btn btn-success btn-sm"
-                                                    title="Verified"
-                                                >
-                                                    <i class="bi bi-shield-check"></i>
-                                                </button>
-                                            @elseif($client->verification_status == 2)
-                                                {{-- 2: Warning (Yellow), Clickable, Shows Modal --}}
-                                                <button
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#ModalVerification"
-                                                    wire:click="showVerification({{ $client->id }})"
-                                                    class="btn btn-warning btn-sm"
-                                                    title="Pending Verification"
-                                                >
-                                                    <i class="bi bi-shield-exclamation"></i>
-                                                </button>
-                                            @else
-                                                {{-- 0: Danger (Red), Not Clickable, No Modal --}}
-                                                <button
-                                                    type="button"
-                                                    class="btn btn-danger btn-sm"
-                                                    title="Not Verified"
-                                                    disabled
-                                                >
-                                                    <i class="bi bi-shield-x"></i>
-                                                </button>
-                                            @endif
-                                        
+                                                    @else
+
+                                                        <button
+                                                            type="button"
+                                                            class="btn btn-danger btn-sm"
+                                                            title="Not Verified"
+                                                            disabled
+                                                        >
+                                                            <i class="bi bi-shield-x"></i>
+                                                        </button>
+
+                                                    @endif
+
+                                                </div>
+
+                                            </div>
+
                                         </td>
 
                                     </tr>
@@ -448,12 +500,17 @@
 
                                 <tr class="fw-bold">
 
-                                    <td colspan="9" class="text-end">
+                                    <td colspan="6" class="text-end">
                                         TOTAL
                                     </td>
 
+                                    <td class="text-center">
+                                        {{ number_format($totalDeposit, 0) }}
+                                    </td>
+
+                                    
                                     <td class="text-end">
-                                        {{ number_format($totalDeposit, 2) }}
+                                        <br >
                                     </td>
 
                                     <td class="text-end">
@@ -1145,6 +1202,93 @@
 
 
     {{-- =====================================================
+        CLIENT INCOME CONTROL MODAL
+    ===================================================== --}}
+    <div
+        wire:ignore.self
+        class="modal fade"
+        id="clientIncomeControlModal"
+        tabindex="-1"
+        aria-labelledby="clientIncomeControlModalLabel"
+        aria-hidden="true"
+    >
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="clientIncomeControlModalLabel">
+                        <i class="bi bi-cash-stack me-2 text-success"></i>
+                        Client Income Control
+                    </h5>
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <div class="fw-bold">{{ $incomeClientName }}</div>
+                        <div class="text-muted small">Client ID: {{ $incomeClientId }}</div>
+                    </div>
+                    <div class="alert alert-light border small">
+                        Enable or disable the five income categories for this client.
+                        Settings apply to future income credits only after the income
+                        processing procedures/controllers enforce these permissions.
+                        Existing credited income is not reversed.
+                    </div>
+
+                    @php
+                        $incomeItems = [
+                            ['label' => 'Reference Income', 'field' => 'can_reference_income'],
+                            ['label' => 'Daily Income (Investment)', 'field' => 'can_daily_income'],
+                            ['label' => 'Generation Income', 'field' => 'can_generation_income'],
+                            ['label' => 'Monthly Salary', 'field' => 'can_monthly_salary'],
+                            ['label' => 'IB Commission', 'field' => 'can_ib_commission'],
+                        ];
+                    @endphp
+
+                    @foreach($incomeItems as $item)
+                        <div class="d-flex justify-content-between align-items-center border-bottom py-3"
+                             wire:key="income-{{ $item['field'] }}">
+                            <label class="fw-semibold mb-0" for="income-{{ $item['field'] }}">
+                                {{ $item['label'] }}
+                            </label>
+                            <div class="form-check form-switch">
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    role="switch"
+                                    id="income-{{ $item['field'] }}"
+                                    wire:model="{{ $item['field'] }}"
+                                >
+                            </div>
+                        </div>
+                    @endforeach
+
+                    @error('incomeClientId')
+                        <div class="text-danger small mt-2">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-success"
+                            wire:click="updateIncomeControl"
+                            wire:loading.attr="disabled"
+                            wire:target="updateIncomeControl">
+                        <span wire:loading.remove wire:target="updateIncomeControl">
+                            <i class="bi bi-check-circle me-1"></i> Save Income Control
+                        </span>
+                        <span wire:loading wire:target="updateIncomeControl">
+                            Saving...
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- =====================================================
         CLIENT CHANGE PASSWORD MODAL
     ===================================================== --}}
 
@@ -1523,6 +1667,25 @@
 
         });
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | Client Income Control Modal
+        |--------------------------------------------------------------------------
+        */
+        Livewire.on('open-client-income-modal', () => {
+            const element = document.getElementById('clientIncomeControlModal');
+            if (element) {
+                bootstrap.Modal.getOrCreateInstance(element).show();
+            }
+        });
+
+        Livewire.on('close-client-income-modal', () => {
+            const element = document.getElementById('clientIncomeControlModal');
+            if (element) {
+                bootstrap.Modal.getInstance(element)?.hide();
+            }
+        });
 
         /*
         |--------------------------------------------------------------------------

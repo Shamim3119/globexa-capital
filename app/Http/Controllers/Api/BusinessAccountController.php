@@ -38,6 +38,7 @@ class BusinessAccountController extends Controller
             ->leftJoin('bank_operators as o', 'o.id', '=', 'bussiness_accounts.operator_id')
             ->leftJoin('parameters as c', 'c.id', '=', 'o.currency_id')
             ->leftJoin('parameters as t', 't.id', '=', 'o.type_id')
+            ->where('bussiness_accounts.inactive', 0)
             ->select(
                 'bussiness_accounts.id',
                 'bussiness_accounts.account_no',
@@ -58,6 +59,5 @@ class BusinessAccountController extends Controller
             'deposit_rate' => $globalSetting?->deposit_rate,
             'data' => $data
         ]);
-
     }
 }

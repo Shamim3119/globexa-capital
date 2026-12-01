@@ -30,6 +30,9 @@ class RefundCrud extends Component
     public $selectedStatus;
     public $selectedRefund;
 
+    /* Read-only details modal state */
+    public $detailRefund;
+
 
     /*
     |--------------------------------------------------------------------------
@@ -138,6 +141,23 @@ class RefundCrud extends Component
         ])->findOrFail($id);
 
         $this->dispatch('openStatusModal');
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Open Read-Only Refund Details
+    |--------------------------------------------------------------------------
+    */
+
+    public function showDetails($id)
+    {
+        $this->detailRefund = Refund::with([
+            'member',
+            'status',
+        ])->findOrFail($id);
+
+        $this->dispatch('open-refund-details-modal');
     }
 
 
@@ -509,6 +529,7 @@ class RefundCrud extends Component
         */
 
         $refunds = $query
+            ->orderBy('status_id', 'asc')
             ->orderByDesc('id')
             ->paginate(25);
 

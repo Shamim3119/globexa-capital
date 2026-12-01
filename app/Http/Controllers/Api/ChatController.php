@@ -11,7 +11,7 @@ use App\Services\ChatService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Validator;
-
+use App\Services\ChatTypingService;
 
 class ChatController extends Controller
 {
@@ -120,7 +120,11 @@ class ChatController extends Controller
         }
 
         // Fetch newest 31 messages to determine has_more.
+        // Eager-load attachment metadata to avoid N+1 queries.
         $records = $query
+            ->with([
+                'attachments:id,chat_message_id,original_name,mime_type,file_size',
+            ])
             ->orderByDesc('id')
             ->limit(31)
             ->get();
@@ -294,37 +298,165 @@ class ChatController extends Controller
             ], 403);
         }
 
-        // Admin is online if the latest heartbeat
-        // was received within the last 90 seconds.
+        $now = now();
 
-        $onlineTimeout = now()->subSeconds(90);
+        // Admin heartbeat timeout: 90 seconds.
+        $onlineTimeout = $now->copy()->subSeconds(90);
 
-        $onlineAdmin = User::query()
+        // Admin inactivity timeout: 5 minutes.
+        $idleTimeout = $now->copy()->subMinutes(5);
+
+        // Find connected admins.
+        $connectedAdmins = User::query()
             ->where('is_admin', 1)
             ->where('inactive', 0)
             ->whereNotNull('last_seen_at')
-            ->where('last_seen_at', '>=', $onlineTimeout)
+            ->where('last_seen_at', '>=', $onlineTimeout);
+
+        // Check if at least one admin is connected.
+        $connected = (clone $connectedAdmins)->exists();
+
+        // Check if at least one connected admin is active.
+        $active = (clone $connectedAdmins)
+            ->whereNotNull('last_activity_at')
+            ->where('last_activity_at', '>=', $idleTimeout)
             ->exists();
 
+        // Determine admin presence status.
+        if (!$connected) {
+            $status = 'Offline';
+        } elseif ($active) {
+            $status = 'Online';
+        } else {
+            $status = 'Away';
+        }
+
+        // Get latest admin heartbeat.
         $lastSeenAt = User::query()
             ->where('is_admin', 1)
             ->where('inactive', 0)
             ->whereNotNull('last_seen_at')
             ->max('last_seen_at');
 
+        // Get latest admin activity.
+        $lastActivityAt = User::query()
+            ->where('is_admin', 1)
+            ->where('inactive', 0)
+            ->whereNotNull('last_activity_at')
+            ->max('last_activity_at');
+
         return response()->json([
             'success' => true,
-
             'data' => [
-                'online' => $onlineAdmin,
-
-                'status' => $onlineAdmin
-                    ? 'Online'
-                    : 'Offline',
-
+                'online' => $connected,
+                'status' => $status,
                 'last_seen_at' => $lastSeenAt,
+                'last_activity_at' => $lastActivityAt,
+                'checked_at' => $now->toIso8601String(),
+            ],
+        ]);
+    }
 
-                'checked_at' => now()->toIso8601String(),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Update Client Typing Status
+    |--------------------------------------------------------------------------
+    */
+
+    public function updateTyping(
+        Request $request,
+        ChatTypingService $typingService
+    ): JsonResponse {
+
+        $client = $this->authenticatedClient($request);
+
+        if (!$client) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized client access.',
+            ], 403);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'typing' => ['required', 'boolean'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $conversation = ChatConversation::query()
+            ->where('client_id', $client->id)
+            ->first();
+
+        if (!$conversation) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Chat conversation not found.',
+            ], 404);
+        }
+
+        $typing = $validator->validated()['typing'];
+
+        $typingService->setTyping(
+            (int) $conversation->id,
+            'client',
+            (bool) $typing
+        );
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'typing' => (bool) $typing,
+            ],
+        ]);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Get Admin Typing Status
+    |--------------------------------------------------------------------------
+    */
+
+    public function typingStatus(
+        Request $request,
+        ChatTypingService $typingService
+    ): JsonResponse {
+
+        $client = $this->authenticatedClient($request);
+
+        if (!$client) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized client access.',
+            ], 403);
+        }
+
+        $conversation = ChatConversation::query()
+            ->where('client_id', $client->id)
+            ->first();
+
+        if (!$conversation) {
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'typing' => false,
+                ],
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'typing' => $typingService->isTyping(
+                    (int) $conversation->id,
+                    'admin'
+                ),
             ],
         ]);
     }

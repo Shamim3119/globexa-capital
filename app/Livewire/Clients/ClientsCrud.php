@@ -6,6 +6,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use App\Models\Client;
+use App\Models\DepositeCommission;
 use App\Models\SalarySlot;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -45,6 +46,7 @@ class ClientsCrud extends Component
     public $search = '';
     public $searchId = '';
     public $parentId = '';
+    public $investmentCommission = ''; // '' = ALL
 
     public $createdFrom = '';
     public $createdTo = '';
@@ -90,6 +92,21 @@ class ClientsCrud extends Component
     public $can_p2p = true;
     public $can_transfer = true;
     public $can_account = true;
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Client Income Control (per client, five independent categories)
+    |--------------------------------------------------------------------------
+    */
+    public $incomeClientId = null;
+    public $incomeClientName = '';
+
+    public $can_reference_income = true;
+    public $can_daily_income = true;
+    public $can_generation_income = true;
+    public $can_monthly_salary = true;
+    public $can_ib_commission = true;
 
 
     /*
@@ -165,6 +182,64 @@ class ClientsCrud extends Component
         $this->dispatch('close-client-access-modal');
     }
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Open Client Income Control Modal
+    |--------------------------------------------------------------------------
+    */
+    public function showIncomeControl($clientId)
+    {
+        $client = Client::findOrFail($clientId);
+
+        $this->incomeClientId = $client->id;
+        $this->incomeClientName = $client->name;
+
+        $this->can_reference_income = (bool) $client->can_reference_income;
+        $this->can_daily_income = (bool) $client->can_daily_income;
+        $this->can_generation_income = (bool) $client->can_generation_income;
+        $this->can_monthly_salary = (bool) $client->can_monthly_salary;
+        $this->can_ib_commission = (bool) $client->can_ib_commission;
+
+        $this->resetValidation();
+        $this->dispatch('open-client-income-modal');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Save Client Income Control
+    |--------------------------------------------------------------------------
+    | These flags must also be checked by the income-crediting SQL/PHP code.
+    |--------------------------------------------------------------------------
+    */
+    public function updateIncomeControl()
+    {
+        $this->validate([
+            'incomeClientId' => 'required|integer|exists:clients,id',
+            'can_reference_income' => 'required|boolean',
+            'can_daily_income' => 'required|boolean',
+            'can_generation_income' => 'required|boolean',
+            'can_monthly_salary' => 'required|boolean',
+            'can_ib_commission' => 'required|boolean',
+        ]);
+
+        $client = Client::findOrFail($this->incomeClientId);
+
+        $client->forceFill([
+            'can_reference_income' => (bool) $this->can_reference_income,
+            'can_daily_income' => (bool) $this->can_daily_income,
+            'can_generation_income' => (bool) $this->can_generation_income,
+            'can_monthly_salary' => (bool) $this->can_monthly_salary,
+            'can_ib_commission' => (bool) $this->can_ib_commission,
+        ])->save();
+
+        $this->dispatch(
+            'show-toast',
+            message: 'Client Income Control Updated Successfully'
+        );
+
+        $this->dispatch('close-client-income-modal');
+    }
 
     public function showVerification($id)
     {
@@ -282,6 +357,11 @@ class ClientsCrud extends Component
         $this->resetPage();
     }
 
+    public function updatedInvestmentCommission()
+    {
+        $this->resetPage();
+    }
+
     public function updatedCreatedFrom()
     {
         $this->resetPage();
@@ -304,6 +384,7 @@ class ClientsCrud extends Component
             'search',
             'searchId',
             'parentId',
+            'investmentCommission',
             'createdFrom',
             'createdTo',
         ]);
@@ -425,6 +506,21 @@ class ClientsCrud extends Component
 
         /*
         |--------------------------------------------------------------------------
+        | Investment Commission Package (active investments only)
+        |--------------------------------------------------------------------------
+        */
+
+        if ($this->investmentCommission !== '') {
+            $selectedCommissionId = (int) $this->investmentCommission;
+
+            $query->whereHas('investments', function ($investmentQuery) use ($selectedCommissionId) {
+                $investmentQuery->where('investment_id', $selectedCommissionId)
+                    ->where('inactive', 0);
+            });
+        }
+
+        /*
+        |--------------------------------------------------------------------------
         | Totals
         |--------------------------------------------------------------------------
         |
@@ -450,8 +546,14 @@ class ClientsCrud extends Component
             ->orderBy('id', 'asc')
             ->paginate(25);
 
+        $investmentCommissions = DepositeCommission::query()
+            ->orderBy('day')
+            ->orderBy('deposite_commission')
+            ->get(['id', 'day', 'deposite_commission']);
+
         return view('livewire.clients.clients-crud', [
             'clients' => $clients,
+            'investmentCommissions' => $investmentCommissions,
             'totalDeposit' => $totalDeposit,
             'totalInvestment' => $totalInvestment,
             'totalIncome' => $totalIncome,

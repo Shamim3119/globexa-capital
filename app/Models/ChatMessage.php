@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ChatMessage extends Model
 {
@@ -18,11 +20,19 @@ class ChatMessage extends Model
         'read_at' => 'datetime',
     ];
 
-    public function conversation()
+    public function conversation(): BelongsTo
     {
         return $this->belongsTo(
             ChatConversation::class,
             'conversation_id'
+        );
+    }
+
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(
+            ChatAttachment::class,
+            'chat_message_id'
         );
     }
 }

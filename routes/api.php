@@ -29,7 +29,7 @@ use App\Models\ClientBanner;
 use Illuminate\Support\Facades\Storage;
 
 use App\Http\Controllers\Api\ClientPasswordController;
-
+use App\Http\Controllers\Api\ChatAttachmentController;
 
     Route::get('/client-banners', function () {
 
@@ -469,6 +469,35 @@ Route::middleware('auth:sanctum')->group(function () {
         */
 
         Route::prefix('chat')->group(function () {
+
+
+            Route::post(
+                '/attachments',
+                [ChatAttachmentController::class, 'upload']
+            )->middleware('throttle:20,1');
+
+            Route::get(
+                '/attachments/{attachmentId}/download',
+                [ChatAttachmentController::class, 'download']
+            )->whereNumber('attachmentId')
+            ->middleware('throttle:60,1');
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Chat Typing Indicator
+            |--------------------------------------------------------------------------
+            */
+
+            Route::post(
+                '/typing',
+                [ChatController::class, 'updateTyping']
+            )->middleware('throttle:30,1');
+
+            Route::get(
+                '/typing',
+                [ChatController::class, 'typingStatus']
+            )->middleware('throttle:120,1');
             /*
             |--------------------------------------------------------------------------
             | Admin Online / Offline Presence

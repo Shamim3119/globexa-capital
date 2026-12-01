@@ -130,9 +130,10 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
             <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
 
         </nav>
-
+<!--
       <a id="login-btn" class="btn-getstarted" href="https://client.globexacapital.com">Login</a>
       <a id="registration-btn" class="btn-getstarted" href="#registration">Registration</a>
+-->
 
     </div>
   </header>
@@ -155,6 +156,7 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
           <div class="d-flex flex-wrap gap-3 app-download-buttons">
 
  
+          <!--
   <a href="globexacapital.apk" class="btn-app-download android-btn">
       <i class="bi bi-android2"></i>
       <span>
@@ -170,7 +172,7 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
           <strong>iOS App</strong>
       </span>
   </a>
- 
+-->
 
   <style>
 
@@ -307,35 +309,140 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
 
         <div class="row gy-4">
 
-          <div class="col-xl-6 col-md-12 d-flex" data-aos="fade-up" data-aos-delay="100">
-            <div class="service-item position-relative">
-              <div class="icon"><i class="bi bi-activity icon"></i></div>
-                <h4><a href="" class="stretched-link">FOREX & CRYPTOCURRENCY SERVICES</a></h4>
-                <p>We provide modern Forex and Cryptocurrency related services designed to help individuals access global financial markets with confidence.</p>
-                <br>
-                 Our goal is to create smart investment opportunities through advanced technology, market knowledge, and secure systems.</p>
-                <br> 
-                <ul>
- 
-                    <li><i class="bi bi-check2-circle"></i> 
-                        <span>Global Forex Trading </span>
-                    </li>
-                    <li><i class="bi bi-check2-circle"></i> 
-                        <span>Cryptocurrency Opportunities </span>
-                    </li>
-                    <li><i class="bi bi-check2-circle"></i> 
-                        <span>Market Analysis & Education </span>
-                    </li>
-                    <li><i class="bi bi-check2-circle"></i> 
-                        <span>Secure Financial Solutions </span>
-                    </li>
-                    <li><i class="bi bi-check2-circle"></i> 
-                        <span>International Financial Network</span>
-                    </li>
- 
-                </ul>
+            <div class="col-xl-6 col-md-12 d-flex"
+                data-aos="fade-up"
+                data-aos-delay="100">
+
+                <div class="service-item position-relative">
+
+                    <div class="icon">
+                        <i class="bi bi-bag-heart icon"></i>
+                    </div>
+
+                    <h4>
+                        <a href="https://www.globexacapital.com"
+                        class="stretched-link">
+                            GLOBEXA FOOTWEAR   
+                        </a>
+                    </h4>
+
+                    <p>
+                        <strong>Step Into Style. Walk With Confidence.</strong>
+                    </p>
+
+                    <p>
+                        <strong>
+                            Globexa Footwear – Where Style Meets
+                            Comfort and Quality.
+                        </strong>
+                    </p>
+
+                    <p>
+                        At Globexa Footwear, we believe that every step
+                        tells a story. Our mission is to bring together
+                        style, comfort, quality, and innovation to create
+                        footwear that inspires confidence and complements
+                        every lifestyle.
+                    </p>
+
+                    <p>
+                        From elegant everyday footwear to modern fashion
+                        collections, we aim to offer products that meet
+                        the expectations of today's customers.
+                        Our focus is on delivering stylish designs,
+                        reliable quality, comfortable experiences,
+                        and customer satisfaction.
+                    </p>
+
+                    <br>
+
+                    <h5><strong>Our Vision</strong></h5>
+
+                    <p>
+                        To become a trusted and recognized footwear brand
+                        in the global marketplace by offering innovative
+                        designs, exceptional quality, and outstanding value.
+                    </p>
+
+                    <br>
+
+                    <h5><strong>Our Mission</strong></h5>
+
+                    <p>
+                        To make quality footwear accessible to everyone
+                        through creativity, customer-focused service,
+                        continuous innovation, and a commitment to excellence.
+                    </p>
+
+                    <br>
+
+                    <h5>
+                        <strong>Why Choose Globexa Footwear?</strong>
+                    </h5>
+
+                    <ul>
+
+                        <li>
+                            <i class="bi bi-check2-circle"></i>
+                            <span>Premium &amp; Modern Designs</span>
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check2-circle"></i>
+                            <span>Comfort for Every Step</span>
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check2-circle"></i>
+                            <span>Quality You Can Trust</span>
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check2-circle"></i>
+                            <span>Fashion for Men &amp; Women</span>
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check2-circle"></i>
+                            <span>Customer Satisfaction</span>
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check2-circle"></i>
+                            <span>Affordable Style &amp; Value</span>
+                        </li>
+
+                    </ul>
+
+                    <br>
+
+                    <h5>
+                        <strong>
+                            Walk Beyond Limits. Walk With Globexa.
+                        </strong>
+                    </h5>
+
+                    <p>
+                        Globexa Footwear is more than just footwear;
+                        it's a commitment to style, confidence,
+                        comfort, and a better walking experience.
+                    </p>
+
+                    <p>
+                        <strong>
+                            A Proud Brand of Globexa Capital Ltd.
+                        </strong>
+                    </p>
+
+                    <p>
+                        <i class="bi bi-globe"></i>
+                        Website: www.globexacapital.com
+                    </p>
+
+                </div>
+
             </div>
-          </div><!-- End Service Item -->
+            <!-- End Service Item -->
 
           <div class="col-xl-6 col-md-12 d-flex" data-aos="fade-up" data-aos-delay="200">
             <div class="service-item position-relative">
@@ -684,13 +791,14 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
 
 
     <!-- Registration Section -->
+     <!--
     <section id="registration" class="contact section">
 
-      <!-- Section Title -->
+ 
       <div class="container section-title" data-aos="fade-up">
         <h2>Registration</h2>
         <p> </p>
-      </div><!-- End Section Title -->
+      </div> 
 
       <div id="registration-form" class="container" data-aos="fade-up" data-aos-delay="100">
 
@@ -717,9 +825,9 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
 
       </div>
           <br><br><br><br><br> 
-    </section><!-- /Registration Section -->
+    </section> 
 
-
+              -->
   </main>
 
   <footer id="footer" class="footer">
@@ -762,7 +870,7 @@ echo  $id = base_convert(str_replace(['L','R'], '', $value), 36, 10);
         <div class="col-lg-3 col-md-3 footer-links">
           <h4>Our Services</h4>
           <ul>
-            <li><i class="bi bi-chevron-right"></i> <a href="#">Forex & cryptocurrency</a></li>
+            <li><i class="bi bi-chevron-right"></i> <a href="#">Globexa Footwear</a></li>
             <li><i class="bi bi-chevron-right"></i> <a href="#">International tour & travels</a></li>
             <li><i class="bi bi-chevron-right"></i> <a href="#">Real estate services</a></li>
             <li><i class="bi bi-chevron-right"></i> <a href="#">Online shopping & e-commerce</a></li>

@@ -1,4 +1,8 @@
-<div class="gx-chat" wire:poll.5s="refreshSelectedConversation">
+<div
+    class="gx-chat"
+    wire:poll.5s="refreshSelectedConversation"
+    data-total-unread="{{ $totalUnreadMessages }}"
+>
 
     <style>
         .gx-chat {
@@ -6,7 +10,6 @@
             --chat-bg: var(--bs-body-bg, #fff);
             --chat-muted: var(--bs-secondary-color, #6c757d);
         }
-
         .gx-chat .chat-shell {
             display: grid;
             grid-template-columns: 340px minmax(0, 1fr);
@@ -17,24 +20,17 @@
             border-radius: 15px;
             overflow: hidden;
         }
-
         .gx-chat .chat-sidebar {
             border-right: 1px solid var(--chat-border);
             display: flex;
             flex-direction: column;
             min-height: 0;
         }
-
         .gx-chat .chat-sidebar-header {
             padding: 18px;
             border-bottom: 1px solid var(--chat-border);
         }
-
-        .gx-chat .chat-list {
-            overflow-y: auto;
-            flex: 1;
-        }
-
+        .gx-chat .chat-list { overflow-y: auto; flex: 1; }
         .gx-chat .chat-client {
             display: block;
             width: 100%;
@@ -46,15 +42,8 @@
             color: inherit;
             cursor: pointer;
         }
-
-        .gx-chat .chat-client:hover {
-            background: var(--bs-tertiary-bg, #f5f6f8);
-        }
-
-        .gx-chat .chat-client.active {
-            background: var(--bs-primary-bg-subtle, #e7f1ff);
-        }
-
+        .gx-chat .chat-client:hover { background: var(--bs-tertiary-bg, #f5f6f8); }
+        .gx-chat .chat-client.active { background: var(--bs-primary-bg-subtle, #e7f1ff); }
         .gx-chat .chat-avatar {
             width: 42px;
             height: 42px;
@@ -67,72 +56,153 @@
             flex-shrink: 0;
             font-weight: 700;
         }
-
         .gx-chat .chat-window {
             display: flex;
             flex-direction: column;
             min-width: 0;
             min-height: 0;
         }
-
         .gx-chat .chat-header {
             padding: 15px 20px;
             border-bottom: 1px solid var(--chat-border);
         }
-
         .gx-chat .chat-messages {
-            flex: 1;
+            flex: 1 1 0;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
             overflow-y: auto;
-            padding: 20px;
+            overflow-x: hidden;
+            padding: 16px;
             background: var(--bs-tertiary-bg, #f8f9fa);
         }
-
         .gx-chat .chat-row {
             display: flex;
-            margin-bottom: 15px;
+            flex: 0 0 auto;
+            width: 100%;
+            min-width: 0;
+            margin: 0;
         }
-
-        .gx-chat .chat-row.admin {
-            justify-content: flex-end;
-        }
-
-        .gx-chat .chat-row.client {
-            justify-content: flex-start;
-        }
-
+        .gx-chat .chat-row.admin { justify-content: flex-end; }
+        .gx-chat .chat-row.client { justify-content: flex-start; }
         .gx-chat .chat-bubble {
-            max-width: 78%;
-            padding: 11px 15px;
-            border-radius: 14px;
+            box-sizing: border-box;
+            width: fit-content;
+            max-width: min(78%, 600px);
+            min-width: 0;
+            padding: 10px 14px;
+            border-radius: 12px;
             overflow-wrap: anywhere;
-            white-space: pre-wrap;
+            white-space: normal;
         }
-
         .gx-chat .chat-row.admin .chat-bubble {
             background: #1764b5;
             color: #fff;
             border-bottom-right-radius: 4px;
         }
-
         .gx-chat .chat-row.client .chat-bubble {
             background: var(--chat-bg);
             color: var(--bs-body-color, #212529);
             border: 1px solid var(--chat-border);
             border-bottom-left-radius: 4px;
         }
-
+        .gx-chat .chat-message-text { white-space: pre-wrap; }
         .gx-chat .chat-time {
             font-size: 11px;
+            line-height: 1.4;
             opacity: .75;
-            margin-top: 5px;
+            margin-top: 8px;
+            text-align: right;
         }
-
+        /* Attachment messages have a predictable width without stretching text messages. */
+        .gx-chat .chat-bubble:has(.chat-attachments) {
+            width: min(100%, 440px);
+            max-width: min(90%, 440px);
+        }
+        .gx-chat .chat-attachments {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+            min-width: 0;
+        }
+        .gx-chat .chat-attachment-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border-radius: 9px;
+            background: rgba(128, 128, 128, .13);
+        }
+        .gx-chat .chat-attachment-info {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex: 1 1 auto;
+            min-width: 0;
+            text-align: left;
+        }
+        .gx-chat .chat-attachment-info > i {
+            flex: 0 0 auto;
+            font-size: 19px;
+        }
+        .gx-chat .chat-attachment-details {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            flex: 1 1 auto;
+            min-width: 0;
+            text-align: left;
+        }
+        .gx-chat .chat-attachment-details strong {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.45;
+            text-align: left;
+            overflow-wrap: anywhere;
+            word-break: normal;
+            white-space: normal;
+        }
+        .gx-chat .chat-attachment-details small {
+            display: block;
+            font-size: 11px;
+            opacity: .8;
+            text-align: left;
+        }
+        .gx-chat .chat-attachment-download {
+            display: inline-flex;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: auto;
+            padding: 7px 10px;
+            border-radius: 6px;
+            background: #2563eb;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .gx-chat .chat-attachment-download:hover {
+            background: #1d4ed8;
+            color: #fff;
+        }
         .gx-chat .chat-compose {
             padding: 15px;
             border-top: 1px solid var(--chat-border);
             background: var(--chat-bg);
         }
-
         .gx-chat .chat-empty {
             flex: 1;
             display: flex;
@@ -143,143 +213,161 @@
             text-align: center;
             padding: 30px;
         }
-
         @media (max-width: 767px) {
-            .gx-chat .chat-shell {
-                grid-template-columns: 1fr;
-                height: auto;
-            }
-
+            .gx-chat .chat-shell { grid-template-columns: 1fr; height: auto; }
             .gx-chat .chat-sidebar {
                 height: 260px;
                 border-right: 0;
                 border-bottom: 1px solid var(--chat-border);
             }
-
-            .gx-chat .chat-window {
-                height: 500px;
-            }
+            .gx-chat .chat-window { height: 500px; }
+            .gx-chat .chat-bubble { max-width: 90%; }
+            .gx-chat .chat-bubble:has(.chat-attachments) { max-width: 96%; }
         }
+        @media (max-width: 420px) {
+            .gx-chat .chat-attachment-item { flex-wrap: wrap; }
+            .gx-chat .chat-attachment-download { margin-left: auto; }
+        }
+
+ 
+
 
         /* ==========================================
-        Globexa Admin Chat - Grid Layout Fix
+        Step 31.6.7.4.3 - Admin Attachment Preview
         ========================================== */
 
-        .gx-chat .chat-messages {
-            flex: 1 1 0 !important;
-            min-height: 0 !important;
-
-            display: flex !important;
-            flex-direction: column !important;
-            align-items: stretch !important;
-
-            overflow-y: auto !important;
-            overflow-x: hidden !important;
-
-            padding: 16px !important;
-            gap: 12px !important;
+        .gx-chat .chat-attachment-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 7px;
+            flex: 0 0 auto;
         }
 
-        /* Each message row must occupy only its content height */
-
-        .gx-chat .chat-messages > .chat-row {
-            display: grid !important;
-            grid-template-columns: minmax(0, 1fr) !important;
-
-            flex: 0 0 auto !important;
-
-            width: 100% !important;
-            height: auto !important;
-            min-height: 0 !important;
-
-            margin: 0 !important;
-            padding: 0 !important;
-
-            align-items: start !important;
+        .gx-chat .chat-attachment-preview {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: none;
+            border-radius: 6px;
+            padding: 7px 10px;
+            background: #e0f2fe;
+            color: #075985;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
         }
 
-        /* Client messages: left */
-
-        .gx-chat .chat-messages > .chat-row.client {
-            justify-items: start !important;
+        .gx-chat .chat-attachment-preview:hover {
+            background: #bae6fd;
         }
 
-        /* Admin messages: right */
-
-        .gx-chat .chat-messages > .chat-row.admin {
-            justify-items: end !important;
+        .gx-chat .chat-attachment-actions .chat-attachment-download {
+            margin-left: 0;
         }
 
-        /* Bubble size follows content */
+        /* Preview overlay */
 
-        .gx-chat .chat-messages > .chat-row > .chat-bubble {
-            display: block !important;
-
-            width: fit-content !important;
-            max-width: min(75%, 600px) !important;
-
-            height: auto !important;
-            min-height: 0 !important;
-
-            margin: 0 !important;
-            padding: 10px 14px !important;
-
-            box-sizing: border-box !important;
-
-            overflow-wrap: anywhere !important;
-            white-space: normal !important;
-
-            border-radius: 12px !important;
+        .gx-admin-preview-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 20000;
+            background: rgba(15, 23, 42, .78);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
         }
 
-        /* Bubble internal elements */
+        /* Ensure hidden overlay stays hidden */
 
-        .gx-chat .chat-messages .chat-bubble > div {
-            display: block !important;
-
-            width: auto !important;
-            height: auto !important;
-            min-height: 0 !important;
-
-            padding: 0 !important;
+        .gx-admin-preview-overlay[hidden] {
+            display: none !important;
         }
 
-        /* Preserve multiline message text */
-
-        .gx-chat .chat-messages .chat-bubble > div:nth-child(2) {
-            white-space: pre-wrap !important;
+        .gx-admin-preview-modal {
+            width: min(950px, 100%);
+            height: min(85dvh, 850px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
         }
 
-        /* Client bubble */
-
-        .gx-chat .chat-messages > .chat-row.client > .chat-bubble {
-            background: var(--bs-body-bg, #fff) !important;
-            color: var(--bs-body-color, #212529) !important;
-
-            border: 1px solid var(--bs-border-color, #dee2e6) !important;
-            border-bottom-left-radius: 4px !important;
+        .gx-admin-preview-header {
+            padding: 13px 16px;
+            background: #003366;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
         }
 
-        /* Admin bubble */
-
-        .gx-chat .chat-messages > .chat-row.admin > .chat-bubble {
-            background: #1764b5 !important;
-            color: #fff !important;
-
-            border: none !important;
-            border-bottom-right-radius: 4px !important;
+        .gx-admin-preview-header strong {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 14px;
         }
 
-        /* Timestamp */
-
-        .gx-chat .chat-messages .chat-time {
-            margin-top: 6px !important;
-            font-size: 11px !important;
-            line-height: 1.4 !important;
-            text-align: right !important;
-            opacity: 0.75 !important;
+        .gx-admin-preview-header button {
+            border: none;
+            background: transparent;
+            color: #fff;
+            cursor: pointer;
+            font-size: 18px;
+            flex-shrink: 0;
         }
 
+        .gx-admin-preview-content {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+            background: #f1f5f9;
+        }
+
+        .gx-admin-preview-content img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .gx-admin-preview-content iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #fff;
+        }
+
+        @media (max-width: 767px) {
+            .gx-chat .chat-attachment-item {
+                flex-wrap: wrap;
+            }
+
+            .gx-chat .chat-attachment-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .gx-admin-preview-overlay {
+                padding: 10px;
+            }
+
+            .gx-admin-preview-modal {
+                height: 90dvh;
+            }
+        }
     </style>
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -437,19 +525,133 @@
                         >
                             <div class="chat-bubble">
 
+                                {{-- Message sender --}}
                                 <div class="small fw-bold mb-1">
                                     {{ $message->sender_type === 'admin' ? 'Support' : 'Client' }}
                                 </div>
 
-                                <div>{{ $message->message }}</div>
+                                {{-- Normal text message --}}
+                                @if(
+                                    $message->message &&
+                                    (
+                                        $message->message !== 'Attachment' ||
+                                        $message->attachments->isEmpty()
+                                    )
+                                )
+                                    <div class="chat-message-text">
+                                        {{ $message->message }}
+                                    </div>
+                                @endif
 
+                                {{-- Step 31.6: Chat attachments --}}
+                                @if($message->attachments->isNotEmpty())
+
+                                    <div class="chat-attachments">
+
+                                        @foreach($message->attachments as $attachment)
+
+                                            @php
+                                                $fileSize = (int) $attachment->file_size;
+
+                                                if ($fileSize >= 1048576) {
+                                                    $formattedSize = number_format(
+                                                        $fileSize / 1048576,
+                                                        2
+                                                    ) . ' MB';
+                                                } elseif ($fileSize >= 1024) {
+                                                    $formattedSize = number_format(
+                                                        $fileSize / 1024,
+                                                        1
+                                                    ) . ' KB';
+                                                } else {
+                                                    $formattedSize = $fileSize . ' B';
+                                                }
+                                            @endphp
+
+                                            <div
+                                                class="chat-attachment-item"
+                                                wire:key="chat-attachment-{{ $attachment->id }}"
+                                            >
+
+                                                <div class="chat-attachment-info">
+
+                                                    <i class="bi bi-paperclip"></i>
+
+                                                    <div class="chat-attachment-details">
+
+                                                        <strong>
+                                                            {{ $attachment->original_name }}
+                                                        </strong>
+
+                                                        <small>
+                                                            {{ $formattedSize }}
+                                                        </small>
+
+                                                    </div>
+
+                                                </div>
+
+                                                {{-- Step 31.6.7.4.3: Admin attachment preview and download --}}
+
+                                                @php
+                                                    $extension = strtolower(
+                                                        pathinfo($attachment->original_name, PATHINFO_EXTENSION)
+                                                    );
+
+                                                    $canPreview = in_array(
+                                                        $extension,
+                                                        ['jpg', 'jpeg', 'png', 'webp', 'pdf'],
+                                                        true
+                                                    );
+                                                @endphp
+
+                                                <div class="chat-attachment-actions">
+
+                                                    @if($canPreview)
+                                                        <button
+                                                            type="button"
+                                                            class="chat-attachment-preview"
+                                                            data-preview-url="{{ route('admin.chat.attachments.preview', ['attachmentId' => $attachment->id]) }}"
+                                                            data-preview-name="{{ $attachment->original_name }}"
+                                                            data-preview-type="{{ $extension === 'pdf' ? 'pdf' : 'image' }}"
+                                                            onclick="window.globexaAdminChatPreview(this)"
+                                                            title="Preview {{ $attachment->original_name }}"
+                                                        >
+                                                            <i class="bi bi-eye"></i>
+                                                            Preview
+                                                        </button>
+                                                    @endif
+
+                                                    <a
+                                                        href="{{ route('admin.chat.attachments.download', ['attachmentId' => $attachment->id]) }}"
+                                                        class="chat-attachment-download"
+                                                        title="Download {{ $attachment->original_name }}"
+                                                        download
+                                                    >
+                                                        <i class="bi bi-download"></i>
+                                                        Download
+                                                    </a>
+
+                                                </div>
+
+                                            </div>
+
+                                        @endforeach
+
+                                    </div>
+
+                                @endif
+
+                                {{-- Existing timestamp and read status --}}
                                 <div class="chat-time">
+
                                     {{ $message->created_at?->format('d M Y, h:i A') }}
 
                                     @if($message->sender_type === 'admin')
                                         &nbsp;·&nbsp;
                                         {{ $message->read_at ? 'Read' : 'Sent' }}
                                     @endif
+
                                 </div>
 
                             </div>
@@ -467,38 +669,134 @@
 
                 <div class="chat-compose">
 
-                    <form wire:submit="sendMessage">
+                    {{-- Client Typing Indicator --}}
+                    <div
+                        class="small text-primary mb-2"
+                        wire:poll.2s="refreshClientTyping"
+                    >
+                        @if($clientIsTyping)
+                            <span>
+                                <i class="bi bi-three-dots"></i>
+                                Client is typing...
+                            </span>
+                        @endif
+                    </div>
 
-                        <div class="input-group">
+    {{-- ==========================================
+        Admin Attachment Upload
+    ========================================== --}}
 
-                            <input
-                                type="text"
-                                class="form-control"
-                                placeholder="Type your reply..."
-                                wire:model="newMessage"
-                                maxlength="5000"
-                                autocomplete="off"
-                            >
+    <form
+        wire:submit.prevent="uploadAttachment"
+        enctype="multipart/form-data"
+        class="mb-2"
+    >
+        <div class="d-flex align-items-center gap-2">
 
-                            <button
-                                type="submit"
-                                class="btn btn-primary"
-                                wire:loading.attr="disabled"
-                                wire:target="sendMessage"
-                            >
-                                <i class="bi bi-send-fill"></i>
-                                Send
-                            </button>
+            <input
+                type="file"
+                id="adminChatAttachment"
+                class="form-control form-control-sm"
+                wire:model="attachmentFile"
+                accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,.xls,.xlsx"
+            >
 
-                        </div>
+            <button
+                type="submit"
+                class="btn btn-sm btn-outline-primary"
+                wire:loading.attr="disabled"
+                wire:target="attachmentFile,uploadAttachment"
+                @disabled(!$selectedConversationId)
+            >
+                <span
+                    wire:loading.remove
+                    wire:target="attachmentFile,uploadAttachment"
+                >
+                    <i class="bi bi-paperclip"></i>
+                    Upload
+                </span>
 
-                        @error('newMessage')
-                            <div class="text-danger small mt-2">
-                                {{ $message }}
-                            </div>
-                        @enderror
+                <span
+                    wire:loading
+                    wire:target="attachmentFile,uploadAttachment"
+                >
+                    <span class="spinner-border spinner-border-sm"></span>
+                    Uploading...
+                </span>
+            </button>
 
-                    </form>
+        </div>
+
+        <div class="small text-body-secondary mt-1">
+            PDF, Image, Word, Excel — Maximum 10 MB
+        </div>
+
+    @error('attachmentFile')
+        <div class="text-danger small mt-1">
+            {{ $message }}
+        </div>
+    @enderror
+
+    {{-- Step 31.6.7.5: Upload Success Notification --}}
+    @if($attachmentSuccessMessage)
+        <div
+            class="alert alert-success alert-dismissible fade show mt-2 mb-0 py-2 px-3"
+            role="status"
+            wire:key="admin-attachment-success"
+        >
+            <i class="bi bi-check-circle-fill me-1"></i>
+
+            {{ $attachmentSuccessMessage }}
+
+            <button
+                type="button"
+                class="btn-close"
+                aria-label="Close"
+                wire:click="$set('attachmentSuccessMessage', '')"
+            ></button>
+        </div>
+    @endif
+
+    </form>
+
+{{-- ==========================================
+     Admin Text Message
+========================================== --}}
+
+<form wire:submit="sendMessage">
+
+    <div class="input-group">
+
+        <input
+            type="text"
+            class="form-control"
+            placeholder="Type your reply..."
+            wire:model="newMessage"
+            wire:keydown.throttle.2000ms="$wire.updateAdminTyping(true)"
+            wire:blur="$wire.updateAdminTyping(false)"
+            maxlength="5000"
+            autocomplete="off"
+        >
+
+        <button
+            type="submit"
+            class="btn btn-primary"
+            wire:loading.attr="disabled"
+            wire:target="sendMessage"
+        >
+            <i class="bi bi-send-fill"></i>
+            Send
+        </button>
+
+    </div>
+
+    @error('newMessage')
+        <div class="text-danger small mt-2">
+            {{ $message }}
+        </div>
+    @enderror
+
+</form>
 
                 </div>
 
@@ -519,6 +817,45 @@
 
         </div>
     </div>
+
+    {{-- Step 31.6.7.4.3: Admin Image/PDF Preview Modal --}}
+
+    <div
+        id="gx-admin-chat-preview-overlay"
+        class="gx-admin-preview-overlay"
+        wire:ignore
+        hidden
+    >
+        <div
+            class="gx-admin-preview-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Attachment Preview"
+        >
+            <div class="gx-admin-preview-header">
+
+                <strong id="gx-admin-preview-filename">
+                    Attachment Preview
+                </strong>
+
+                <button
+                    type="button"
+                    id="gx-admin-preview-close"
+                    aria-label="Close Preview"
+                >
+                    <i class="bi bi-x-lg"></i>
+                </button>
+
+            </div>
+
+            <div
+                id="gx-admin-preview-content"
+                class="gx-admin-preview-content"
+            ></div>
+
+        </div>
+    </div>
+
 </div>
 
 
@@ -699,6 +1036,149 @@
 
         // Initial page load.
         scheduleCheck();
+    })();
+</script>
+@endscript
+
+
+
+
+@script
+<script>
+    (() => {
+        const overlay = document.getElementById(
+            'gx-admin-chat-preview-overlay'
+        );
+
+        const content = document.getElementById(
+            'gx-admin-preview-content'
+        );
+
+        const filename = document.getElementById(
+            'gx-admin-preview-filename'
+        );
+
+        const closeButton = document.getElementById(
+            'gx-admin-preview-close'
+        );
+
+        if (!overlay || !content || !filename || !closeButton) {
+            return;
+        }
+
+        let previousFocus = null;
+
+        const closePreview = () => {
+            overlay.hidden = true;
+            content.replaceChildren();
+            document.body.style.overflow = '';
+
+            if (previousFocus?.isConnected) {
+                previousFocus.focus();
+            }
+        };
+
+        window.globexaAdminChatPreview = (button) => {
+            const url = button.dataset.previewUrl;
+            const name = button.dataset.previewName;
+            const type = button.dataset.previewType;
+
+            if (!url || !['image', 'pdf'].includes(type)) {
+                return;
+            }
+
+            previousFocus = document.activeElement;
+
+            filename.textContent = name || 'Attachment Preview';
+
+            content.replaceChildren();
+
+            if (type === 'image') {
+                const img = document.createElement('img');
+
+                img.src = url;
+                img.alt = name || 'Attachment';
+
+                content.appendChild(img);
+            }
+
+            if (type === 'pdf') {
+                const iframe = document.createElement('iframe');
+
+                iframe.src = url;
+                iframe.title = name || 'PDF Preview';
+
+                content.appendChild(iframe);
+            }
+
+            overlay.hidden = false;
+            document.body.style.overflow = 'hidden';
+            closeButton.focus();
+        };
+
+        closeButton.addEventListener('click', closePreview);
+
+        overlay.addEventListener('click', (event) => {
+            if (event.target === overlay) {
+                closePreview();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !overlay.hidden) {
+                closePreview();
+            }
+        });
+    })();
+</script>
+
+@endscript
+
+@script
+<script>
+    (() => {
+        const baseTitle = 'Globexa Capital Ltd';
+
+        const updateChatBrowserTitle = () => {
+            const element = document.querySelector(
+                '.gx-chat[data-total-unread]'
+            );
+
+            if (!element) {
+                document.title = baseTitle;
+                return;
+            }
+
+            const unreadCount = Math.max(
+                0,
+                Number(element.dataset.totalUnread || 0)
+            );
+
+            document.title = unreadCount > 0
+                ? `(${unreadCount > 99 ? '99+' : unreadCount}) ${baseTitle}`
+                : baseTitle;
+        };
+
+        updateChatBrowserTitle();
+
+        const observer = new MutationObserver(
+            updateChatBrowserTitle
+        );
+
+        observer.observe(document.body, {
+            attributes: true,
+            subtree: true,
+            attributeFilter: ['data-total-unread']
+        });
+
+        document.addEventListener(
+            'livewire:navigating',
+            () => {
+                observer.disconnect();
+                document.title = baseTitle;
+            },
+            { once: true }
+        );
     })();
 </script>
 @endscript

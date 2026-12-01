@@ -19,6 +19,9 @@ class InvestmentCrud extends Component
 
     public $perPage = 25;
 
+    // Selected investment for the read-only details modal.
+    public $detailInvestment = null;
+
     public function updatedSearchId()
     {
         $this->resetPage();
@@ -58,9 +61,23 @@ class InvestmentCrud extends Component
         $this->resetPage();
     }
 
+    /**
+     * Display existing investment information without modifying any data.
+     */
+    public function showDetails($id)
+    {
+        $this->detailInvestment = Investment::with([
+            'investor',
+            'commission_info',
+        ])->findOrFail($id);
+
+        $this->dispatch('open-investment-details-modal');
+    }
+
     public function render()
     {
-        $query = Investment::query();
+        // Eager-load investor so the Client column does not create N+1 queries.
+        $query = Investment::query()->with('investor');
 
         // Investment ID
         if ($this->searchId !== '') {
@@ -90,9 +107,8 @@ class InvestmentCrud extends Component
             );
         }
 
-        // Totals before pagination
+        // Totals before pagination, preserving the original filters.
         $totalRecords = (clone $query)->count();
-
         $totalInvestment = (clone $query)->sum('amount');
 
         // Pagination
@@ -114,12 +130,3 @@ class InvestmentCrud extends Component
         ]);
     }
 }
-
- 
-
-
-
-
-
-
- 

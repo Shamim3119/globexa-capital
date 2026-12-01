@@ -443,7 +443,11 @@ export default function Profile() {
 
                 if (res.user) {
 
-                    login(res.user);
+                    login({
+                        ...user,
+                        ...res.user,
+                        token: user.token,
+                    });
 
                 }
 

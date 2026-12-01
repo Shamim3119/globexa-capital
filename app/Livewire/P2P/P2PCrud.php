@@ -4,7 +4,6 @@ namespace App\Livewire\P2P;
 
 use Livewire\Component;
 use Livewire\WithPagination;
-
 use App\Models\P2P;
 
 class P2PCrud extends Component
@@ -23,17 +22,14 @@ class P2PCrud extends Component
     */
 
     public $search = '';
-
     public $p2pId = '';
-
     public $senderId = '';
-
     public $receiverId = '';
-
     public $createdFrom = '';
-
     public $createdTo = '';
 
+    // Used only to display the selected P2P transaction in a read-only modal.
+    public $detailP2P = null;
 
     /*
     |--------------------------------------------------------------------------
@@ -71,7 +67,6 @@ class P2PCrud extends Component
         $this->resetPage();
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | Clear Filters
@@ -92,6 +87,21 @@ class P2PCrud extends Component
         $this->resetPage();
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Read-only P2P details
+    |--------------------------------------------------------------------------
+    */
+
+    public function showDetails($id)
+    {
+        $this->detailP2P = P2P::with([
+            'sender',
+            'receiver',
+        ])->findOrFail($id);
+
+        $this->dispatch('open-p2p-details-modal');
+    }
 
     /*
     |--------------------------------------------------------------------------
@@ -107,159 +117,82 @@ class P2PCrud extends Component
                 'receiver',
             ]);
 
-
         /*
         |--------------------------------------------------------------------------
-        | General Search
+        | General Search - both sender and receiver by ID / name / phone
         |--------------------------------------------------------------------------
-        |
-        | Searches both sender and receiver:
-        | ID / name / phone
-        |
         */
 
         if ($this->search) {
-
             $search = trim($this->search);
 
             $query->where(function ($q) use ($search) {
-
-                $q->whereHas(
-                    'sender',
-                    function ($senderQuery) use ($search) {
-
-                        $senderQuery
-                            ->where('name', 'like', '%' . $search . '%')
-                            ->orWhere('phone', 'like', '%' . $search . '%')
-                            ->orWhere('id', $search);
-
-                    }
-                )
-
-                ->orWhereHas(
-                    'receiver',
-                    function ($receiverQuery) use ($search) {
-
-                        $receiverQuery
-                            ->where('name', 'like', '%' . $search . '%')
-                            ->orWhere('phone', 'like', '%' . $search . '%')
-                            ->orWhere('id', $search);
-
-                    }
-                );
-
+                $q->whereHas('sender', function ($senderQuery) use ($search) {
+                    $senderQuery
+                        ->where('name', 'like', '%' . $search . '%')
+                        ->orWhere('phone', 'like', '%' . $search . '%')
+                        ->orWhere('id', $search);
+                })
+                ->orWhereHas('receiver', function ($receiverQuery) use ($search) {
+                    $receiverQuery
+                        ->where('name', 'like', '%' . $search . '%')
+                        ->orWhere('phone', 'like', '%' . $search . '%')
+                        ->orWhere('id', $search);
+                });
             });
         }
 
-
         /*
         |--------------------------------------------------------------------------
-        | P2P ID
+        | Exact P2P ID
         |--------------------------------------------------------------------------
         */
 
         if ($this->p2pId !== '') {
-
-            $query->where(
-                'id',
-                $this->p2pId
-            );
+            $query->where('id', $this->p2pId);
         }
-
 
         /*
         |--------------------------------------------------------------------------
-        | Sender ID
+        | Sender / Receiver IDs. P2P model uses from_id / to_id.
         |--------------------------------------------------------------------------
         */
 
         if ($this->senderId !== '') {
-
-            $query->where(
-                'sender_id',
-                $this->senderId
-            );
+            $query->where('from_id', $this->senderId);
         }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Receiver ID
-        |--------------------------------------------------------------------------
-        */
 
         if ($this->receiverId !== '') {
-
-            $query->where(
-                'receiver_id',
-                $this->receiverId
-            );
+            $query->where('to_id', $this->receiverId);
         }
-
 
         /*
         |--------------------------------------------------------------------------
-        | Created From
+        | Date Filters
         |--------------------------------------------------------------------------
         */
 
         if ($this->createdFrom) {
-
-            $query->whereDate(
-                'created_at',
-                '>=',
-                $this->createdFrom
-            );
+            $query->whereDate('created_at', '>=', $this->createdFrom);
         }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Created To
-        |--------------------------------------------------------------------------
-        */
 
         if ($this->createdTo) {
-
-            $query->whereDate(
-                'created_at',
-                '<=',
-                $this->createdTo
-            );
+            $query->whereDate('created_at', '<=', $this->createdTo);
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | Total Amount
-        |--------------------------------------------------------------------------
-        */
-
-        $totalAmount = (clone $query)
-            ->sum('amount');
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Pagination
-        |--------------------------------------------------------------------------
-        */
+        // Calculate totals before pagination, with active search filters.
+        $totalAmount = (clone $query)->sum('amount');
 
         $p2ps = $query
             ->orderByDesc('id')
             ->paginate(25);
 
-
-        return view(
-            'livewire.p2-p.p2-p-crud',
-            [
-                'p2ps' => $p2ps,
-
-                'totalAmount' => $totalAmount,
-            ]
-        )->layout('layouts.app', [
+        return view('livewire.p2-p.p2-p-crud', [
+            'p2ps' => $p2ps,
+            'totalAmount' => $totalAmount,
+        ])->layout('layouts.app', [
             'title' => 'P2P',
-            'sub_title' => 'P2P List'
+            'sub_title' => 'P2P List',
         ]);
     }
 }

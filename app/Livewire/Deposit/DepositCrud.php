@@ -33,6 +33,9 @@ class DepositCrud extends Component
     public $selectedRemarks = '';
     public $selectedDeposit;
 
+    // Separate read-only details modal (not used for status updates).
+    public $detailDeposit = null;
+
 
     /*
     |--------------------------------------------------------------------------
@@ -139,6 +142,23 @@ class DepositCrud extends Component
         $this->selectedRemarks = $this->selectedDeposit->remarks ?? '';
 
         $this->dispatch('openStatusModal');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Open Read-Only Deposit Details
+    |--------------------------------------------------------------------------
+    */
+
+    public function showDetails($id)
+    {
+        $this->detailDeposit = Deposit::with([
+            'depositer',
+            'account.operator.currency',
+            'status',
+        ])->findOrFail($id);
+
+        $this->dispatch('open-deposit-details-modal');
     }
 
 
@@ -529,6 +549,7 @@ class DepositCrud extends Component
         */
 
         $deposits = $query
+            ->orderBy('status_id', 'asc')
             ->orderByDesc('id')
             ->paginate(25);
 
